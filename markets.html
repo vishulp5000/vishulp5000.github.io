@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Markets · VISHU ARC</title>
+<link rel="stylesheet" href="style.css?v=8">
+<style>
+.mcard{background:rgba(8,16,32,.85);border:1px solid rgba(0,229,255,.3);border-radius:16px;padding:14px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+.mname{font-family:'Orbitron',sans-serif;font-weight:800;font-size:15px}
+.mprice{font-weight:900;color:#00e5ff;font-size:17px;text-align:right}
+.up{color:#4ade80;font-size:12px;font-weight:800}
+.dn{color:#f87171;font-size:12px;font-weight:800}
+.mbtn{padding:9px 16px;border-radius:10px;border:1px solid #00e5ff;background:#00e5ff;color:#020617;font-weight:900;cursor:pointer}
+.fx-box{background:rgba(8,16,32,.85);border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:16px;margin:14px 0}
+.fx-box input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(0,229,255,.35);background:#020617;color:#fff;font-size:16px;font-weight:700;margin:8px 0;box-sizing:border-box}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand">VISHU ARC</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="news.html">News</a>
+    <a href="timer.html">Timer</a>
+    <a href="habits.html">Habits</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>
+<main class="container" style="padding-bottom:90px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <h1 style="margin:0">LIVE MARKETS</h1>
+    <button class="mbtn" onclick="loadAll()">REFRESH</button>
+  </div>
+  <p id="status" style="color:#94a3b8;font-size:12px">Loading live rates...</p>
+  <div id="crypto"></div>
+  <div class="fx-box">
+    <div style="font-weight:800;font-family:'Orbitron',sans-serif;font-size:13px;color:#00e5ff">USD → INR CONVERTER</div>
+    <input id="usdIn" type="number" value="10" oninput="conv()" placeholder="Enter USD amount">
+    <div id="fxOut" style="font-size:20px;font-weight:900">₹ —</div>
+    <div id="fxRow" style="color:#94a3b8;font-size:12px;margin-top:6px"></div>
+  </div>
+</main>
+<script>
+let usdInr=0;
+const labels={bitcoin:'BTC · Bitcoin',ethereum:'ETH · Ethereum',solana:'SOL · Solana',dogecoin:'DOGE · Dogecoin'};
+const conv=()=>{const v=+document.getElementById('usdIn').value||0;document.getElementById('fxOut').textContent=usdInr?`₹ ${(v*usdInr).toLocaleString('en-IN',{maximumFractionDigits:2})}`:'₹ —'};
+async function loadAll(){
+  const st=document.getElementById('status');st.textContent='Fetching live prices...';
+  try{
+    const [cr,fx]=await Promise.all([
+      fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,dogecoin&vs_currencies=inr,usd&include_24hr_change=true').then(r=>r.json()),
+      fetch('https://api.frankfurter.app/latest?from=USD&to=INR,EUR,GBP').then(r=>r.json())
+    ]);
+    document.getElementById('crypto').innerHTML=Object.keys(labels).map(k=>{
+      const d=cr[k],chg=d.inr_24h_change||0,cls=chg>=0?'up':'dn';
+      return `<div class="mcard"><div><div class="mname">${labels[k]}</div><div style="color:#94a3b8;font-size:12px">$${d.usd.toLocaleString()}</div></div><div><div class="mprice">₹${Math.round(d.inr).toLocaleString('en-IN')}</div><div class="${cls}" style="text-align:right">${chg>=0?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%</div></div></div>`;
+    }).join('');
+    usdInr=fx.rates.INR;conv();
+    document.getElementById('fxRow').textContent=`1 USD = ₹${usdInr.toFixed(2)} · 1 EUR = ₹${(usdInr/fx.rates.EUR).toFixed(2)} · 1 GBP = ₹${(usdInr/fx.rates.GBP).toFixed(2)}`;
+    st.textContent='Updated: '+new Date().toLocaleTimeString();
+  }catch(e){st.textContent='API limit ya network issue — thodi der baad REFRESH dabao.'}
+}
+loadAll();
+</script>
+<script src="effects.js"></script>
+</body>
+</html>
