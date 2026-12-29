@@ -36,7 +36,7 @@
 <script>
 const feeds={
   top:'https://feeds.bbci.co.uk/hindi/rss.xml',
-  india:'https://www.amarujala.com/rss/india-news.xml',
+  india:'https://feeds.bbci.co.uk/hindi/india/rss.xml',
   tech:'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=hi&gl=IN&ceid=IN:hi',
   sports:'https://news.google.com/rss/headlines/section/topic/SPORTS?hl=hi&gl=IN&ceid=IN:hi',
   biz:'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=hi&gl=IN&ceid=IN:hi'
@@ -44,7 +44,7 @@ const feeds={
 function getImg(it){
   if(it.thumbnail&&it.thumbnail.startsWith('http'))return it.thumbnail;
   if(it.enclosure&&it.enclosure.link&&it.enclosure.link.startsWith('http'))return it.enclosure.link;
-  const m=(it.description||it.content||'').match(/<img[^>]+src="([^"]+)"/i);
+  const m=(it.description||it.content||'').match(/<img[^>]+src=["']([^"']+)["']/i);
   return m?m[1]:'';
 }
 async function loadNews(k,btn){
