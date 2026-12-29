@@ -189,11 +189,11 @@ const details = {
   function tick(){
     const t=fmt12(new Date());
     if(actBox){
-      actBox.innerHTML=`<span style="color:#fff;font-size:19px;font-weight:900;letter-spacing:1px">${t.h}<span style="color:#ff3b30">:</span>${t.m}<span style="color:#ff3b30">:</span>${t.s}</span><span style="color:#00e5ff;font-size:10px;font-weight:900;border:1px solid #00e5ff;border-radius:4px;padding:1px 4px">${t.ap}</span>`;
+      actBox.innerHTML=`<span style="font-family:Orbitron,sans-serif;color:#fff;font-size:20px;font-weight:900;letter-spacing:1.5px;text-shadow:0 0 8px rgba(255,255,255,.5)">${t.h}<span style="color:#ff3b30">:</span><span style="color:#ff3b30;text-shadow:0 0 12px rgba(255,59,48,.85)">${t.m}</span><span style="color:#ff3b30">:</span>${t.s}</span><span style="color:#00e5ff;font-size:10px;font-weight:900;border:1px solid #00e5ff;border-radius:4px;padding:1px 4px">${t.ap}</span>`;
     }
     const at=document.getElementById('aod-time')||document.querySelector('.aod-time');
     if(at){
-      at.innerHTML=`${t.h}:${t.m}<span style="font-size:13px;vertical-align:super;margin-left:5px;color:#00e5ff;border:1px solid #00e5ff;border-radius:4px;padding:1px 5px">${t.ap}</span>`;
+      at.style.cssText+=';font-family:Orbitron,sans-serif;letter-spacing:2px;text-shadow:0 0 18px rgba(0,229,255,.75);';at.innerHTML=`${t.h}:${t.m}<span style="font-size:13px;vertical-align:super;margin-left:5px;color:#00e5ff;border:1px solid #00e5ff;border-radius:4px;padding:1px 5px">${t.ap}</span>`;
     }
   }
   tick();setInterval(tick,1000);
