@@ -228,6 +228,6 @@ initMines();
 // 10. Coin Flip
 let cw=0,cl=0;function rstC(){cw=0;cl=0;$('cw').textContent=0;$('cl').textContent=0;$('coin').textContent='🪙';$('cfst').textContent='Heads ya Tails?'}function flipC(p){const res=Math.random()<.5?'HEADS':'TAILS';$('coin').textContent=res==='HEADS'?'👑':'⚡';if(p===res){cw++;$('cw').textContent=cw;$('cfst').textContent=`🎉 ${res}! YOU WIN!`}else{cl++;$('cl').textContent=cl;$('cfst').textContent=`🤖 ${res}! Better luck next time!`}}
 </script>
-<script src="effects.js?v=11"></script>
+<script src="effects.js?v=12"></script>
 </body>
 </html>

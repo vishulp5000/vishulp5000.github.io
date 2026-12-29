@@ -90,33 +90,52 @@ document.body.append(vb);
 
 
 
-/* vishu-synth-bgm */
+
+/* vishu-dp-bgm */
 (()=>{
   const cur=(location.pathname.split('/').pop()||'index.html').toLowerCase();
   if(!['','index.html','game.html','cricket.html'].includes(cur))return;
-  let ctx=null,started=false,step=0;
-  const bass=[110.0,87.3,130.8,98.0]; // A2 F2 C3 G2
-  const arps=[
-    [440,523.3,659.3,523.3],
-    [349.2,440,523.3,440],
-    [523.3,659.3,784.0,659.3],
-    [392.0,493.9,587.3,493.9]
-  ];
+  let ctx=null,started=false,step=0,noise=null;
+  const chords=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];
+  function mkNoise(){
+    const b=ctx.createBuffer(1,ctx.sampleRate*0.15,ctx.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;
+  }
+  function kick(t){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+    g.gain.setValueAtTime(0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+.18);
+    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.2);
+  }
+  function snare(t){
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    s.buffer=noise;f.type='highpass';f.frequency.value=1200;
+    g.gain.setValueAtTime(0.08,t);g.gain.exponentialRampToValueAtTime(0.001,t+.11);
+    s.connect(f);f.connect(g);g.connect(ctx.destination);s.start(t);
+  }
+  function hat(t){
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    s.buffer=noise;f.type='highpass';f.frequency.value=6500;
+    g.gain.setValueAtTime(0.025,t);g.gain.exponentialRampToValueAtTime(0.001,t+.035);
+    s.connect(f);f.connect(g);g.connect(ctx.destination);s.start(t);
+  }
+  function piano(t,notes){
+    notes.forEach((fr,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+      o.type='triangle';o.frequency.value=fr;f.type='lowpass';f.frequency.value=1800;
+      g.gain.setValueAtTime(0.0001,t+i*.015);
+      g.gain.exponentialRampToValueAtTime(0.032,t+i*.015+.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.85);
+      o.connect(f);f.connect(g);g.connect(ctx.destination);o.start(t+i*.015);o.stop(t+0.9);
+    });
+  }
   function tick(){
     if(!ctx||localStorage.getItem('vishu_sfx')==='0')return;
-    const t=ctx.currentTime,ci=Math.floor(step/8)%4,ai=step%4;
-    // Pulsing warm synthwave bass
-    const bo=ctx.createOscillator(),bf=ctx.createBiquadFilter(),bg=ctx.createGain();
-    bo.type='sawtooth';bo.frequency.value=bass[ci];
-    bf.type='lowpass';bf.frequency.setValueAtTime(420,t);bf.frequency.exponentialRampToValueAtTime(140,t+.22);
-    bg.gain.setValueAtTime(0.0001,t);bg.gain.exponentialRampToValueAtTime(0.036,t+.015);bg.gain.exponentialRampToValueAtTime(0.0001,t+.23);
-    bo.connect(bf);bf.connect(bg);bg.connect(ctx.destination);bo.start(t);bo.stop(t+.25);
-    // Shimmering neon arpeggio
-    const ao=ctx.createOscillator(),af=ctx.createBiquadFilter(),ag=ctx.createGain();
-    ao.type='triangle';ao.frequency.value=arps[ci][ai];
-    af.type='lowpass';af.frequency.value=1600;
-    ag.gain.setValueAtTime(0.0001,t);ag.gain.exponentialRampToValueAtTime(0.02,t+.01);ag.gain.exponentialRampToValueAtTime(0.0001,t+.24);
-    ao.connect(af);af.connect(ag);ag.connect(ctx.destination);ao.start(t);ao.stop(t+.26);
+    const t=ctx.currentTime,b=step%8,ci=Math.floor(step/8)%4;
+    if(b===0||b===3||b===6)kick(t);
+    if(b===2||b===6)snare(t);
+    hat(t);
+    if(b===0||b===4)piano(t,chords[ci]);
     step++;
   }
   function start(){
@@ -124,7 +143,7 @@ document.body.append(vb);
     try{
       ctx=new (window.AudioContext||window.webkitAudioContext)();
       if(ctx.state==='suspended')ctx.resume();
-      tick();setInterval(tick,260);
+      noise=mkNoise();tick();setInterval(tick,260);
     }catch{}
   }
   document.addEventListener('pointerdown',start,{once:true});
