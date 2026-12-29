@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Face Lab — VISHU ARC</title>
+<link rel="stylesheet" href="style.css">
+<style>
+canvas{display:block;margin:12px auto;max-width:100%;border-radius:50%;box-shadow:0 0 24px rgba(0,240,255,.3);background:#000}
+.cr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:#cfe0f5}
+.cr input[type=text]{width:150px;padding:6px 8px;border-radius:8px;border:1px solid #223554;background:#070d18;color:var(--text)}
+.cr input[type=range]{width:150px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="container">
+<nav><a class="nav-brand" href="index.html">VISHU ARC</a><div class="nav-links"><a href="index.html">Home</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a class="active" href="builder.html">Lab</a><a href="game.html">Game</a></div></nav>
+<header><div class="badge">CANVAS STUDIO</div><h1>FACE LAB</h1></header>
+<canvas id="wf" width="300" height="300"></canvas>
+<div class="box">
+<div class="cr"><span>Name</span><input id="bn" type="text" maxlength="10" value="VISHU" oninput="draw()"></div>
+<div class="cr"><span>Core Color</span><input id="c1" type="color" value="#00f0ff" oninput="draw()"></div>
+<div class="cr"><span>Ring Color</span><input id="c2" type="color" value="#ff1e2d" oninput="draw()"></div>
+<div class="cr"><span>Battery (<b id="bl">85</b>%)</span><input id="bv" type="range" min="0" max="100" value="85" oninput="draw()"></div>
+<div class="cr"><span>Spokes</span><input id="sp" type="checkbox" checked onchange="draw()"></div>
+<div class="cr"><span>Eyes</span><input id="ey" type="checkbox" checked onchange="draw()"></div>
+<button class="btn btn-primary" style="width:100%;justify-content:center" onclick="dl()">Download PNG</button>
+</div>
+</div>
+<script>
+const ctx=wf.getContext('2d');
+function draw(){
+const n=(bn.value||'VISHU').toUpperCase(),a=c1.value,b=c2.value,bt=+bv.value;bl.textContent=bt;
+ctx.clearRect(0,0,300,300);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(150,150,148,0,6.283);ctx.fill();
+ctx.strokeStyle='#ffffff22';ctx.lineWidth=4;ctx.beginPath();ctx.arc(150,150,138,0,6.283);ctx.stroke();
+ctx.strokeStyle=bt<20?'#ff3b30':bt>=80?'#00ff88':b;ctx.lineWidth=5;ctx.lineCap='round';
+ctx.beginPath();ctx.arc(150,150,138,-1.571,-1.571+6.283*bt/100);ctx.stroke();
+if(ey.checked){ctx.fillStyle=a;ctx.shadowColor=a;ctx.shadowBlur=12;ctx.fillRect(122,42,22,7);ctx.fillRect(156,42,22,7);ctx.shadowBlur=0;}
+ctx.strokeStyle=a;ctx.lineWidth=2;ctx.beginPath();ctx.arc(150,96,26,0,6.283);ctx.stroke();
+ctx.beginPath();ctx.arc(150,96,14,0,6.283);ctx.stroke();ctx.fillStyle=a;ctx.beginPath();ctx.arc(150,96,6,0,6.283);ctx.fill();
+if(sp.checked)for(let i=0;i<8;i++){const g=i*Math.PI/4;ctx.beginPath();ctx.moveTo(150+14*Math.cos(g),96+14*Math.sin(g));ctx.lineTo(150+26*Math.cos(g),96+26*Math.sin(g));ctx.stroke();}
+const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
+ctx.font='800 42px system-ui';ctx.textAlign='center';ctx.fillStyle=a;ctx.fillText(hh,106,174);ctx.fillStyle=b;ctx.fillText(':',150,171);ctx.fillStyle=a;ctx.fillText(mm,194,174);
+ctx.font='600 12px system-ui';ctx.fillStyle='#d5e4f7';ctx.fillText(d.toDateString().slice(0,10).toUpperCase()+' • '+bt+'%',150,202);
+ctx.fillStyle='#000';ctx.strokeStyle=a;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(94,222,112,26,6);ctx.fill();ctx.stroke();
+ctx.font='800 13px system-ui';ctx.fillStyle='#fff';ctx.fillText(n,150,240);
+}
+function dl(){const l=document.createElement('a');l.download='vishu_face.png';l.href=wf.toDataURL();l.click();}
+draw();setInterval(draw,1000);
+</script>
+</body>
+</html>
