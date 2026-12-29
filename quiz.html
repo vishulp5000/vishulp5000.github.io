@@ -6,12 +6,12 @@
 <title>Tech Quiz · VISHU ARC</title>
 <link rel="stylesheet" href="style.css?v=10">
 <style>
-.qcard{background:rgba(8,16,32,.85);border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:18px;margin:14px 0}
+.qcard{background:rgba(8,16,32,.88);border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:18px;margin:14px 0}
 .opt{width:100%;text-align:left;padding:12px 14px;margin:8px 0;border-radius:12px;border:1px solid rgba(0,229,255,.3);background:rgba(2,6,23,.7);color:#e2e8f0;font-weight:700;font-size:14px;cursor:pointer}
 .opt.ok{border-color:#22c55e;background:rgba(34,197,94,.22);color:#bbf7d0}
 .opt.bad{border-color:#ef4444;background:rgba(239,68,68,.22);color:#fecaca}
 .qbtn{padding:10px 18px;border-radius:12px;border:none;background:#00e5ff;color:#020617;font-weight:900;cursor:pointer;margin-top:8px}
-.bar{height:8px;background:rgba(0,229,255,.15);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.bar{height:8px;background:rgba(0,229,255,.15);border-radius:99px;overflow:hidden;margin:8px 0 12px}
 .fill{height:100%;width:0;background:#00e5ff;box-shadow:0 0 10px #00e5ff;transition:width .3s}
 </style>
 </head>
@@ -20,44 +20,84 @@
   <a href="index.html" class="nav-brand">VISHU ARC</a>
   <div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="timer.html">Timer</a><a href="habits.html">Habits</a><a href="markets.html">Markets</a><a href="quiz.html">Quiz</a><a href="music.html">Music</a><a href="about.html">About</a></div>
 </nav>
-<main class="container" style="padding-bottom:90px">
-  <h1>TECH QUIZ</h1>
+<main class="container" style="padding-bottom:92px">
+  <h1>QUIZ ARENA</h1>
   <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:#94a3b8">
-    <span id="prog">Q 1 / 8</span><span>Best: <b id="best" style="color:#00e5ff">0</b>/8</span>
+    <span id="prog">Set 1/5 · Q 1/8</span><span>Best: <b id="best" style="color:#00e5ff">0</b>/8</span>
   </div>
   <div class="bar"><div class="fill" id="pbar"></div></div>
   <div class="qcard" id="box"></div>
 </main>
 <script>
-const qs=[
- ['Which HTML tag loads an external JS file?',['<script src="...">','<js href="...">','<link src="...">','<import>'],0],
- ['What does localStorage do?',['Uploads to cloud','Saves data in browser','Deletes cookies','Compiles CSS'],1],
- ['Which command sends commits to GitHub?',['git save','git upload','git push','git send'],2],
- ['In Wear OS WFF AOD, does seconds display?',['Yes, 60fps','No, hh:mm only','Only on Sunday','Only with GPS'],1],
- ['What makes Promise.all([...]) fast?',['Runs APIs in parallel','Skips errors','Caches forever','Compresses HTML'],0],
- ['Which CSS unit is relative to viewport width?',['px','em','vw','pt'],2],
- ['Which browser API speaks text aloud?',['Web Audio','SpeechSynthesis','Canvas 2D','Fetch API'],1],
- ['Which HTTP status means Page Not Found?',['200','304','403','404'],3]
+const SETS=[
+ ['Web & Code',[
+  ['Which HTML tag loads an external JS file?',['<script src="...">','<js href="...">','<link src="...">','<import>'],0],
+  ['What does localStorage do?',['Uploads to cloud','Saves data in browser','Deletes cookies','Compiles CSS'],1],
+  ['Command to upload commits to GitHub?',['git save','git upload','git push','git send'],2],
+  ['CSS unit relative to viewport width?',['px','em','vw','pt'],2],
+  ['HTTP status for Page Not Found?',['200','304','403','404'],3],
+  ['JSON method to convert text to object?',['JSON.parse()','JSON.str()','JSON.open()','JSON.read()'],0],
+  ['Which API speaks text aloud in browser?',['Web Audio','SpeechSynthesis','Canvas 2D','Fetch'],1],
+  ['Flexbox property to center horizontally?',['align-items','justify-content','display','margin'],1]]],
+ ['India & GK',[
+  ['ISRO HQ is located in which city?',['Mumbai','Bengaluru','Hyderabad','Delhi'],1],
+  ['Pink City of India?',['Udaipur','Jodhpur','Jaipur','Ajmer'],2],
+  ['Largest state in India by area?',['MP','UP','Rajasthan','Maharashtra'],2],
+  ['Currency of Japan?',['Won','Yuan','Yen','Ringgit'],2],
+  ['First Indian to go to space?',['Rakesh Sharma','Kalpana Chawla','Vikram Sarabhai','APJ Abdul Kalam'],0],
+  ['How many spokes are in Ashoka Chakra?',['16','20','24','32'],2],
+  ['Silicon Valley of India?',['Pune','Bengaluru','Noida','Chennai'],1],
+  ['Smallest planet in solar system?',['Mars','Venus','Mercury','Pluto'],2]]],
+ ['Gym & Fitness',[
+  ['Recommended daily protein for muscle gain?',['0.3 g/kg','0.8 g/kg','1.6–2.2 g/kg','5 g/kg'],2],
+  ['Primary muscle worked in Bench Press?',['Calves','Chest','Biceps','Lower back'],1],
+  ['Macro with 9 calories per gram?',['Protein','Carbs','Fat','Fiber'],2],
+  ['Which vitamin comes mainly from sunlight?',['Vitamin A','Vitamin C','Vitamin D','Vitamin K'],2],
+  ['Best time for muscle repair & growth?',['During sleep','While scrolling','Skip meals','Cold shower only'],0],
+  ['100g paneer roughly has how much protein?',['2g','18g','50g','75g'],1],
+  ['Squats mainly build which area?',['Forearms','Legs & glutes','Neck','Shoulders'],1],
+  ['Creatine is mostly used to boost?',['Eyesight','Short burst strength','Height','Hair'],1]]],
+ ['Tech & Crypto',[
+  ['Android OS is built on which kernel?',['Windows NT','Linux','macOS','DOS'],1],
+  ['Symbol of Ethereum?',['ETC','ETH','ERE','EMT'],1],
+  ['Founder of Linux?',['Bill Gates','Linus Torvalds','Steve Jobs','Elon Musk'],1],
+  ['1 Gigabyte equals how many Megabytes (binary)?',['500','1000','1024','2048'],2],
+  ['Blockchain consensus Bitcoin uses?',['Proof of Work','Proof of Email','Proof of CPU','Cloud Sync'],0],
+  ['Wear OS Watch Face Format AOD shows?',['60fps seconds','hh:mm only','Live video','GIFs'],1],
+  ['Protocol that secures HTTPS?',['FTP','TLS/SSL','SMTP','DNS'],1],
+  ['Shortcut to copy text on PC?',['Ctrl+X','Ctrl+V','Ctrl+C','Ctrl+Z'],2]]],
+ ['Science & Space',[
+  ['Red Planet is known as?',['Jupiter','Mars','Venus','Saturn'],1],
+  ['Chemical symbol for Gold?',['Gd','Ag','Au','Go'],2],
+  ['Speed of light is roughly?',['300 km/s','3,000 km/s','300,000 km/s','3M km/s'],2],
+  ['Gas plants absorb during photosynthesis?',['Oxygen','Nitrogen','CO2','Argon'],2],
+  ['Hardest natural substance?',['Iron','Quartz','Diamond','Granite'],2],
+  ['Human body largest organ?',['Heart','Brain','Skin','Liver'],2],
+  ['Powerhouse of the cell?',['Nucleus','Mitochondria','Ribosome','Wall'],1],
+  ['Boiling point of water at sea level?',['90°C','100°C','110°C','212°C'],1]]]
 ];
+let cyc=(+localStorage.getItem('vishu_quiz_cyc')||0)%SETS.length;
 let i=0,sc=0,locked=false,best=+localStorage.getItem('vishu_quiz_best')||0;
-const $=id=>document.getElementById(id);$('best').textContent=best;
+const $=id=>document.getElementById(id),esc=t=>t.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+$('best').textContent=best;
 function show(){
-  locked=false;$('pbar').style.width=(i/qs.length*100)+'%';
+  const [name,qs]=SETS[cyc];locked=false;$('pbar').style.width=(i/qs.length*100)+'%';
   if(i>=qs.length){
     if(sc>best){best=sc;localStorage.setItem('vishu_quiz_best',best);$('best').textContent=best}
-    $('prog').textContent='DONE!';$('pbar').style.width='100%';
-    $('box').innerHTML=`<h2 style="color:#00e5ff;margin:0">Score: ${sc} / ${qs.length}</h2><p style="color:#94a3b8">${sc>=7?'Stark-level genius!':sc>=5?'Solid dev skills!':'Ek aur try maaro!'}</p><button class="qbtn" onclick="i=0;sc=0;show()">PLAY AGAIN</button>`;
+    const next=(cyc+1)%SETS.length;localStorage.setItem('vishu_quiz_cyc',next);
+    $('prog').textContent=`Set ${cyc+1}/5 · DONE!`;$('pbar').style.width='100%';
+    $('box').innerHTML=`<h2 style="color:#00e5ff;margin:0">${name}: ${sc}/8</h2><p style="color:#94a3b8">${sc>=7?'Stark-level genius!':sc>=5?'Solid score!':'Next set try karo!'}</p><button class="qbtn" onclick="cyc=${next};i=0;sc=0;show()">NEXT SET (${SETS[next][0]}) →</button>`;
     return;
   }
-  $('prog').textContent=`Q ${i+1} / ${qs.length}`;
+  $('prog').textContent=`Set ${cyc+1}/5 (${name}) · Q ${i+1}/8`;
   const [q,opts]=qs[i];
-  $('box').innerHTML=`<div style="font-size:17px;font-weight:800;margin-bottom:10px">${q}</div>`+opts.map((o,k)=>`<button class="opt" onclick="pick(this,${k})">${o.replace(/</g,"&lt;").replace(/>/g,"&gt;")}</button>`).join('');
+  $('box').innerHTML=`<div style="font-size:17px;font-weight:800;margin-bottom:10px">${q}</div>`+opts.map((o,k)=>`<button class="opt" onclick="pick(this,${k})">${esc(o)}</button>`).join('');
 }
 function pick(b,k){
   if(locked)return;locked=true;
-  const ok=qs[i][2],btns=document.querySelectorAll('.opt');
+  const ok=SETS[cyc][1][i][2],btns=document.querySelectorAll('.opt');
   if(k===ok){sc++;b.classList.add('ok')}else{b.classList.add('bad');btns[ok].classList.add('ok')}
-  setTimeout(()=>{i++;show()},800);
+  setTimeout(()=>{i++;show()},750);
 }
 show();
 </script>
