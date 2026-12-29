@@ -59,3 +59,16 @@ r.start();
 };
 document.body.append(vb);
 })();
+
+(()=>{
+  const cur=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+  document.querySelectorAll('nav a, .nav-links a').forEach(a=>{
+    const h=(a.getAttribute('href')||'').toLowerCase();
+    if(h===cur){
+      a.style.setProperty('background','#00e5ff','important');
+      a.style.setProperty('color','#020617','important');
+      a.style.setProperty('border-color','#ffffff','important');
+      a.style.setProperty('box-shadow','0 0 22px rgba(0,229,255,.95)','important');
+    }
+  });
+})();
