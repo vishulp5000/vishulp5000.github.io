@@ -32,6 +32,18 @@
     <a class="cbtn" style="text-decoration:none;background:rgba(0,229,255,.15);color:#00e5ff;border:1px solid #00e5ff" target="_blank" href="https://www.espncricinfo.com/live-cricket-score">ESPNcricinfo Live ↗</a>
     <a class="cbtn" style="text-decoration:none;background:rgba(0,229,255,.15);color:#00e5ff;border:1px solid #00e5ff" target="_blank" href="https://www.cricbuzz.com/cricket-match/live-scores">Cricbuzz Live ↗</a>
   </div>
+<div id="cmod" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;align-items:center;justify-content:center;padding:16px">
+  <div style="width:100%;max-width:420px;background:linear-gradient(145deg,#0b1930,#040914);border:1px solid #00e5ff;border-radius:20px;padding:20px;box-shadow:0 0 30px rgba(0,229,255,.35)">
+    <div id="mbadge" class="cbadge">LIVE SCORE</div>
+    <h2 id="mtitle" style="margin:6px 0 12px;font-size:18px;color:#fff"></h2>
+    <div id="mscores" style="display:grid;gap:8px;margin-bottom:12px"></div>
+    <div id="mdesc" style="font-size:13px;color:#94a3b8;margin-bottom:14px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="cbtn" onclick="document.getElementById('cmod').style.display='none'">Close</button>
+      <a id="mlink" class="cbtn" style="text-decoration:none;background:rgba(0,229,255,.15);color:#00e5ff;border:1px solid #00e5ff" target="_blank">Ball-by-Ball ↗</a>
+    </div>
+  </div>
+</div>
 </main>
 <script>
 async function loadC(){
@@ -42,13 +54,26 @@ async function loadC(){
     const upd=d.updated?new Date(d.updated).toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'}):'';
     st.textContent=ms.length?`Auto-updated: ${upd} · ${ms.length} matches`:'No live matches right now.';
     const sorted=[...ms].sort((a,b)=>(/india/i.test(b.title)?1:0)-(/india/i.test(a.title)?1:0));
-    box.innerHTML=sorted.map(m=>{
+    window._ms=sorted;box.innerHTML=sorted.map(m=>{
       const ind=/india/i.test(m.title);
-      return `<a class="ccard ${ind?'ind':''}" target="_blank" href="${m.link||'https://www.espncricinfo.com/live-cricket-score'}"><span class="cbadge">${ind?'🇮🇳 INDIA':'LIVE / SCORE'}</span><div class="ctitle">${m.title}</div>${m.desc&&m.desc!==m.title?`<div class="cdesc">${m.desc}</div>`:''}<div class="clink">Full Scorecard ↗</div></a>`;
+      return `<div class="ccard ${ind?'ind':''}" style="cursor:pointer" onclick="openSC(${sorted.indexOf(m)})"><span class="cbadge">${ind?'🇮🇳 INDIA':'LIVE / SCORE'}</span><div class="ctitle">${m.title}</div>${m.desc&&m.desc!==m.title?`<div class="cdesc">${m.desc}</div>`:''}<div class="clink">View Scorecard Here →</div></div>`;
     }).join('');
   }catch{
     st.textContent='cricket.json ban rahi hai — 1 min baad REFRESH dabao!';
   }
+}
+function openSC(i){
+  const m=window._ms[i];if(!m)return;
+  const ind=/india/i.test(m.title);
+  document.getElementById('mbadge').textContent=ind?'🇮🇳 INDIA MATCH':'LIVE / SCORECARD';
+  document.getElementById('mbadge').style.background=ind?'#facc15':'#ef4444';
+  document.getElementById('mbadge').style.color=ind?'#020617':'#fff';
+  document.getElementById('mtitle').textContent=m.title;
+  const parts=m.title.split(/\s+v\s+/i);
+  document.getElementById('mscores').innerHTML=parts.map(p=>`<div style="padding:10px 12px;border-radius:12px;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);font-family:Orbitron,sans-serif;font-weight:800;font-size:14px;color:#00e5ff">${p.trim()}</div>`).join('');
+  document.getElementById('mdesc').textContent=(m.desc&&m.desc!==m.title?m.desc:'Live match summary from ESPNcricinfo.')+' · Auto-updates every 15 min.';
+  document.getElementById('mlink').href=m.link||'https://www.espncricinfo.com/live-cricket-score';
+  document.getElementById('cmod').style.display='flex';
 }
 loadC();
 </script>
