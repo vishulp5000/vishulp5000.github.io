@@ -17,7 +17,7 @@
 .cell{height:74px;border-radius:12px;border:1px solid rgba(0,229,255,.4);background:#020617;color:#00e5ff;font-size:32px;font-weight:900;cursor:pointer}
 .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;margin:12px auto}
 .mc{height:64px;border-radius:12px;border:1px solid rgba(0,229,255,.35);background:#0b1930;color:#fff;font-size:24px;cursor:pointer}
-.mc.op{background:#00e5ff;color:#020617;box-shadow:0 0 12px rgba(0,229,255,.6)}
+.mc.op{background:#00e5ff;color:#020617;box-shadow:0 0 12px rgba(0,229,255,.6)}.hbtn{padding:6px 12px;border-radius:99px;border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.12);color:#00e5ff;font-size:12px;font-weight:800;cursor:pointer;margin-left:6px}.hbox{display:none;text-align:left;font-size:13px;line-height:1.5;color:#cbd5e1;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.35);border-radius:12px;padding:10px 12px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -35,21 +35,21 @@
   <div id="g1" class="gbox">
     <div>Score: <b id="rs" style="color:#00e5ff">0</b> · Time: <b id="rt">30</b>s · Best: <b id="rb" style="color:#4ade80">0</b></div>
     <div id="arena"></div>
-    <button class="gbtn" onclick="startRef()">START 30s</button>
+    <button class="gbtn" onclick="startRef()">START 30s</button><button class="hbtn" onclick="togH('h1')">❓ Help</button><div id="h1" class="hbox"><b>⚡ Arc Reflex:</b> 30 second me jitne ho sake <b>Cyan dots (+1)</b> tap karo. <b>Red dots (-2)</b> se bacho—score kam hota hai aur phone vibrate karega. High score auto-save hota hai!</div>
   </div>
   <div id="g2" class="gbox" style="display:none">
     <div id="tst" style="font-weight:800;color:#00e5ff">Your Turn (X) vs JARVIS (O)</div>
     <div class="ttt" id="tgrid"></div>
-    <button class="gbtn" onclick="initTTT()">NEW GAME</button>
+    <button class="gbtn" onclick="initTTT()">NEW GAME</button><button class="hbtn" onclick="togH('h2')">❓ Help</button><div id="h2" class="hbox"><b>❌ Tic-Tac-Toe:</b> Tum <b>X</b> ho aur <b>JARVIS</b> bot <b>O</b> hai. Kisi bhi khaali box par tap karo — pehle <b>3 X ek line</b> (seedhi, khadi, ya tirchhi) banane wala jeetega!</div>
   </div>
   <div id="g3" class="gbox" style="display:none">
     <div>Moves: <b id="mm" style="color:#00e5ff">0</b> · <span id="mst">Match all 6 pairs!</span></div>
     <div class="mem" id="mgrid"></div>
-    <button class="gbtn" onclick="initMem()">SHUFFLE</button>
+    <button class="gbtn" onclick="initMem()">SHUFFLE</button><button class="hbtn" onclick="togH('h3')">❓ Help</button><div id="h3" class="hbox"><b>🃏 Memory Flip:</b> Cards par tap karke emojis dekho aur <b>same 2-2 pairs</b> dhundo. Kam se kam moves me saare 6 pairs match karke jeeto!</div>
   </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);const togH=id=>{const e=$(id);e.style.display=e.style.display==="block"?"none":"block"};
 function sw(id,b){['g1','g2','g3'].forEach(x=>$(x).style.display=x===id?'block':'none');document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 
 // 1. Arc Reflex
