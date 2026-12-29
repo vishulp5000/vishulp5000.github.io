@@ -6,14 +6,18 @@
 <title>Live Cricket · VISHU ARC</title>
 <link rel="stylesheet" href="style.css?v=10">
 <style>
-.ccard{display:block;text-decoration:none;color:inherit;background:rgba(8,16,32,.9);border:1px solid rgba(0,229,255,.32);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.ccard.ind{border-color:#facc15;box-shadow:0 0 16px rgba(250,204,21,.28)}
+.ccard{background:linear-gradient(145deg,#0b1930,#040914);border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:14px 16px;margin:12px 0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.ccard.ind{border-color:#facc15;box-shadow:0 0 18px rgba(250,204,21,.25)}
 .cbadge{display:inline-block;font-size:10px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:99px;background:#ef4444;color:#fff;margin-bottom:6px}
 .ccard.ind .cbadge{background:#facc15;color:#020617}
-.ctitle{font-weight:800;font-size:15px;line-height:1.45;color:#f1f5f9}
-.cdesc{font-size:12px;color:#94a3b8;margin-top:4px}
-.clink{font-size:11px;color:#00e5ff;font-weight:800;margin-top:8px}
+.ctitle{font-weight:800;font-size:15px;color:#f1f5f9;line-height:1.4}
+.cscore{font-family:Orbitron,sans-serif;font-size:13px;color:#00e5ff;font-weight:800;margin-top:6px}
+.cstat{font-size:12px;color:#4ade80;font-weight:700;margin-top:6px}
 .cbtn{padding:9px 16px;border-radius:10px;border:none;background:#00e5ff;color:#020617;font-weight:900;cursor:pointer}
+.pill{padding:8px 12px;border-radius:12px;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);font-size:12.5px;margin:6px 0}
+table.bt{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+table.bt th,table.bt td{padding:6px 4px;border-bottom:1px solid rgba(0,229,255,.18);text-align:center}
+table.bt th:first-child,table.bt td:first-child{text-align:left;color:#f1f5f9;font-weight:700}
 </style>
 </head>
 <body>
@@ -28,61 +32,54 @@
   </div>
   <p id="cst" style="color:#94a3b8;font-size:12px">Loading live matches...</p>
   <div id="clist"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
-    <a class="cbtn" style="text-decoration:none;background:rgba(0,229,255,.15);color:#00e5ff;border:1px solid #00e5ff" target="_blank" href="https://www.espncricinfo.com/live-cricket-score">ESPNcricinfo Live ↗</a>
-    <a class="cbtn" style="text-decoration:none;background:rgba(0,229,255,.15);color:#00e5ff;border:1px solid #00e5ff" target="_blank" href="https://www.cricbuzz.com/cricket-match/live-scores">Cricbuzz Live ↗</a>
-  </div>
-<div id="cmod" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;align-items:center;justify-content:center;padding:16px">
-  <div style="width:100%;max-width:420px;background:linear-gradient(145deg,#0b1930,#040914);border:1px solid #00e5ff;border-radius:20px;padding:20px;box-shadow:0 0 30px rgba(0,229,255,.35)">
-    <div id="mbadge" class="cbadge">LIVE SCORE</div>
-    <h2 id="mtitle" style="margin:6px 0 12px;font-size:18px;color:#fff"></h2>
-    <div id="mscores" style="display:grid;gap:8px;margin-bottom:12px"></div>
-    <div id="mdesc" style="font-size:13px;color:#94a3b8;margin-bottom:14px"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+</main>
+<div id="cmod" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;align-items:center;justify-content:center;padding:14px">
+  <div style="width:100%;max-width:420px;max-height:85vh;overflow-y:auto;background:linear-gradient(145deg,#0b1930,#040914);border:1px solid #00e5ff;border-radius:20px;padding:18px;box-shadow:0 0 30px rgba(0,229,255,.35)">
+    <div id="mbadge" class="cbadge">SCORECARD</div>
+    <h2 id="mtitle" style="margin:4px 0 6px;font-size:17px;color:#fff"></h2>
+    <div id="mstat" class="cstat" style="margin-bottom:10px"></div>
+    <div id="mscores"></div>
+    <div id="mextras"></div>
+    <div id="mbat"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
       <button class="cbtn" onclick="document.getElementById('cmod').style.display='none'">Close</button>
       <a id="mlink" class="cbtn" style="text-decoration:none;background:rgba(0,229,255,.15);color:#00e5ff;border:1px solid #00e5ff" target="_blank">Ball-by-Ball ↗</a>
     </div>
   </div>
 </div>
-</main>
 <script>
+const $=id=>document.getElementById(id);
 function flagOf(t){
-  const m=[[/india/i,'🇮🇳'],[/australia/i,'🇦🇺'],[/england/i,'🏴󠁧󠁢󠁥󠁮󠁧󠁿'],[/pakistan/i,'🇵🇰'],[/south africa/i,'🇿🇦'],[/new zealand/i,'🇳🇿'],[/sri lanka/i,'🇱🇰'],[/bangladesh/i,'🇧🇩'],[/afghanistan/i,'🇦🇫'],[/west indies/i,'🏝️']];
-  for(const [r,f] of m)if(r.test(t))return f+' ';
+  for(const [r,f] of [[/india/i,'🇮🇳'],[/australia/i,'🇦🇺'],[/england/i,'🏴󠁧󠁢󠁥󠁮󠁧󠁿'],[/pakistan/i,'🇵🇰'],[/south africa/i,'🇿🇦'],[/new zealand/i,'🇳🇿'],[/sri lanka/i,'🇱🇰'],[/bangladesh/i,'🇧🇩'],[/afghanistan/i,'🇦🇫']])if(r.test(t))return f+' ';
   return '🏏 ';
 }
 async function loadC(){
-  const st=document.getElementById('cst'),box=document.getElementById('clist');
   try{
     const d=await fetch('cricket.json?v='+Date.now()).then(r=>r.json());
-    const ms=d.matches||[];
+    window._ms=d.matches||[];
     const upd=d.updated?new Date(d.updated).toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'}):'';
-    st.textContent=ms.length?`Auto-updated: ${upd} · ${ms.length} matches`:'No live matches right now.';
-    const sorted=[...ms].sort((a,b)=>(/india/i.test(b.title)?1:0)-(/india/i.test(a.title)?1:0));
-    window._ms=sorted;box.innerHTML=sorted.map(m=>{
+    $('cst').textContent=`Updated: ${upd} · ${d.source==='cricapi'?'CricAPI Live':'ESPNcricinfo RSS'} · ${window._ms.length} matches`;
+    $('clist').innerHTML=window._ms.map((m,i)=>{
       const ind=/india/i.test(m.title);
-      return `<div class="ccard ${ind?'ind':''}" style="cursor:pointer" onclick="openSC(${sorted.indexOf(m)})"><span class="cbadge">${ind?'🇮🇳 INDIA':'LIVE / SCORE'}</span><div class="ctitle">${m.title.split(/\s+v\s+/i).map(p=>flagOf(p)+p.trim()).join(" <span style=\"color:#00e5ff\">vs</span> ")}</div>${m.desc&&m.desc!==m.title?`<div class="cdesc">${m.desc}</div>`:''}<div class="clink">View Scorecard Here →</div></div>`;
+      const sc=(m.scores||[]).map(s=>`${flagOf(s.inning)}${s.inning}: ${s.r}/${s.w} (${s.o})`).join(' · ');
+      return `<div class="ccard ${ind?'ind':''}" onclick="openSC(${i})"><span class="cbadge">${ind?'🇮🇳 INDIA':(m.type||'LIVE')}</span><div class="ctitle">${flagOf(m.title)}${m.title}</div>${sc?`<div class="cscore">${sc}</div>`:''}<div class="cstat">${m.status||m.desc||''}</div>${m.potm?`<div style="font-size:11.5px;color:#facc15;margin-top:4px;font-weight:800">🏆 POTM: ${m.potm}</div>`:''}</div>`;
     }).join('');
-  }catch{
-    st.textContent='cricket.json ban rahi hai — 1 min baad REFRESH dabao!';
-  }
+  }catch{$('cst').textContent='cricket.json update ho rahi hai — 1 min baad REFRESH dabao!'}
 }
 function openSC(i){
   const m=window._ms[i];if(!m)return;
-  const ind=/india/i.test(m.title);
-  document.getElementById('mbadge').textContent=ind?'🇮🇳 INDIA MATCH':'LIVE / SCORECARD';
-  document.getElementById('mbadge').style.background=ind?'#facc15':'#ef4444';
-  document.getElementById('mbadge').style.color=ind?'#020617':'#fff';
-  document.getElementById('mtitle').textContent=m.title;
-  const parts=m.title.split(/\s+v\s+/i);
-  document.getElementById('mscores').innerHTML=parts.map(p=>{
-    const sc=p.match(/(\d+\/?\d*\s*\*?)/);const score=sc?sc[1]:'—';
-    const name=p.replace(/\d+\/?\d*\s*\*?/,'').trim();
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,rgba(0,229,255,.14),rgba(2,6,23,.9));border:1px solid rgba(0,229,255,.4);box-shadow:0 4px 12px rgba(0,0,0,.4)"><span style="font-weight:800;font-size:14px;color:#f1f5f9">${flagOf(name)}${name}</span><span style="font-family:Orbitron,sans-serif;font-weight:900;font-size:16px;color:#00e5ff">${score}</span></div>`;
-  }).join('');
-  document.getElementById('mdesc').textContent=(m.desc&&m.desc!==m.title?m.desc:'Live match summary from ESPNcricinfo.')+' · Auto-updates every 15 min. (Full player scorecard ke liye neeche Ball-by-Ball tap karo.)';
-  document.getElementById('mlink').href=m.link||'https://www.espncricinfo.com/live-cricket-score';
-  document.getElementById('cmod').style.display='flex';
+  $('mtitle').textContent=m.title;
+  $('mstat').textContent=m.status||m.desc||'';
+  $('mscores').innerHTML=(m.scores||[]).map(s=>`<div class="pill" style="display:flex;justify-content:space-between;font-family:Orbitron,sans-serif;color:#00e5ff;font-weight:800"><span>${flagOf(s.inning)}${s.inning}</span><span>${s.r}/${s.w} (${s.o})</span></div>`).join('');
+  let ex='';
+  if(m.potm)ex+=`<div class="pill" style="border-color:#facc15;color:#fde047"><b>🏆 Man of the Match:</b> ${m.potm}</div>`;
+  if(m.topBat)ex+=`<div class="pill"><b>🏏 Top Scorer:</b> ${m.topBat}</div>`;
+  if(m.topBowl)ex+=`<div class="pill"><b>🎯 Best Bowler:</b> ${m.topBowl}</div>`;
+  if(m.venue)ex+=`<div class="pill" style="color:#94a3b8">📍 ${m.venue}</div>`;
+  $('mextras').innerHTML=ex;
+  $('mbat').innerHTML=(m.batting&&m.batting.length)?`<table class="bt"><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${m.batting.map(b=>`<tr><td>${b.n}</td><td style="color:#00e5ff;font-weight:800">${b.r}</td><td>${b.b}</td><td>${b.s4}</td><td>${b.s6}</td></tr>`).join('')}</table>`:'';
+  $('mlink').href=m.link||'https://www.espncricinfo.com/live-cricket-score';
+  $('cmod').style.display='flex';
 }
 loadC();
 </script>
