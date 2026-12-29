@@ -73,12 +73,17 @@
     <div id="h5" class="hbox"><b>🔢 Guess 1-100:</b> Computer ne 1–100 me ek secret number chhupaya hai. Number daalo — hint milega <b>Too High</b> ya <b>Too Low</b>. Kam attempts me jeeto!</div>
   </div>
   <div id="g6" class="gbox" style="display:none">
-    <div id="rpst" style="font-weight:800;color:#00e5ff;margin-bottom:10px">Pick your move!</div>
+    <div style="display:flex;justify-content:space-around;align-items:center;padding:12px;margin-bottom:10px;border-radius:14px;background:#020617;border:1px solid rgba(0,229,255,.35)">
+      <div><div id="ru" style="font-size:44px">❔</div><div style="font-size:11px;color:#00e5ff;font-weight:800">YOU</div></div>
+      <div style="font-family:Orbitron,sans-serif;font-weight:900;color:#64748b">VS</div>
+      <div><div id="rj" style="font-size:44px">❔</div><div style="font-size:11px;color:#facc15;font-weight:800">JARVIS</div></div>
+    </div>
+    <div id="rpst" style="font-weight:900;font-size:15px;color:#00e5ff;margin-bottom:10px">Pick your move!</div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
       <button class="gbtn" onclick="rps(0)">✊ Stone</button><button class="gbtn" onclick="rps(1)">✋ Paper</button><button class="gbtn" onclick="rps(2)">✌️ Scissor</button>
     </div>
-    <div>Wins: <b id="rw" style="color:#4ade80">0</b> · Loss: <b id="rl" style="color:#f87171">0</b> <button class="hbtn" onclick="togH('h6')">❓ Help</button></div>
-    <div id="h6" class="hbox"><b>✊ RPS:</b> Stone beats Scissor, Scissor beats Paper, Paper beats Stone. JARVIS ko harao!</div>
+    <div>Wins: <b id="rw" style="color:#4ade80">0</b> · Loss: <b id="rl" style="color:#f87171">0</b> · Draw: <b id="rd" style="color:#facc15">0</b> <button class="hbtn" onclick="rstRPS()">Reset</button><button class="hbtn" onclick="togH('h6')">❓ Help</button></div>
+    <div id="h6" class="hbox"><b>✊ RPS:</b> Stone → Scissor ko harata hai · Scissor → Paper ko · Paper → Stone ko. Apna move dabao aur upar <b>YOU vs JARVIS</b> dekho!</div>
   </div>
   <div id="g7" class="gbox" style="display:none">
     <div>Score: <b id="ms" style="color:#00e5ff">0</b> · Time: <b id="mt">30</b>s</div>
@@ -198,12 +203,13 @@ function chkG(){
 initG();
 
 // 6. RPS
-let rw=0,rl=0;const rn=['Stone','Paper','Scissor'];
+let rw=0,rl=0,rd=0;const rn=['Stone','Paper','Scissor'],re=['✊','✋','✌️'];
+function rstRPS(){rw=rl=rd=0;$('rw').textContent=$('rl').textContent=$('rd').textContent=0;$('ru').textContent=$('rj').textContent='❔';$('rpst').textContent='Pick your move!';$('rpst').style.color='#00e5ff'}
 function rps(u){
-  const b=Math.floor(Math.random()*3);
-  if(u===b)$('rpst').textContent=`Draw! Both ${rn[u]}`;
-  else if((u-b+3)%3===1){rw++;$('rw').textContent=rw;$('rpst').textContent=`You Win! ${rn[u]} beats ${rn[b]} 🏆`}
-  else{rl++;$('rl').textContent=rl;$('rpst').textContent=`JARVIS Wins! ${rn[b]} beats ${rn[u]} 🤖`}
+  const b=Math.floor(Math.random()*3);$('ru').textContent=re[u];$('rj').textContent=re[b];
+  if(u===b){rd++;$('rd').textContent=rd;$('rpst').textContent=`DRAW! Both ${rn[u]}`;$('rpst').style.color='#facc15'}
+  else if((u-b+3)%3===1){rw++;$('rw').textContent=rw;$('rpst').textContent=`YOU WIN! ${rn[u]} beats ${rn[b]} 🏆`;$('rpst').style.color='#4ade80'}
+  else{rl++;$('rl').textContent=rl;$('rpst').textContent=`JARVIS WINS! ${rn[b]} beats ${rn[u]} 🤖`;$('rpst').style.color='#f87171'}
 }
 // 7. Speed Math
 let ms=0,mt=30,miv=null,mans=0;
