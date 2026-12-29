@@ -426,6 +426,52 @@
       display: none;
       margin-top: 4px;
     }
+
+    .weather-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin: -10px 0 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .weather-bar select {
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid #1e2f4a;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .saved-item {
+      background: #070d18;
+      border: 1px solid #1a273d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .saved-item small { color: var(--muted); display: block; font-size: 11px; }
+    .del-btn {
+      background: transparent;
+      border: 1px solid #ff3b30;
+      color: #ff3b30;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -466,10 +512,22 @@
           <div class="aod-time" id="liveTime">--:--</div>
           <div class="aod-sec" id="liveSec">--</div>
           <div class="aod-sub" id="liveDate">---</div>
+          <div class="aod-sub" id="liveWeather" style="color:var(--accent);font-weight:700;">--°C</div>
           <img class="aod-badge" src="images/vishu_badge.png" alt="VISHU">
         </div>
         <div class="preview-label">Always-On Display</div>
       </div>
+    </div>
+
+    <div class="weather-bar">
+      <span>Live AOD Weather:</span>
+      <select id="citySelect" onchange="fetchWeather()">
+        <option value="28.61,77.21">Delhi</option>
+        <option value="19.08,72.88">Mumbai</option>
+        <option value="26.85,80.95">Lucknow</option>
+        <option value="12.97,77.59">Bengaluru</option>
+      </select>
+      <span id="weatherStatus">Loading...</span>
     </div>
 
     <h2 id="collection">My Collection (Tap any card)</h2>
@@ -535,6 +593,7 @@
       <button type="submit" class="btn btn-primary" style="justify-content:center;">Send Idea</button>
       <div class="req-status" id="reqStatus"></div>
     </form>
+    <div class="saved-list" id="savedList"></div>
 
     <h2 id="connect">Connect &amp; Share</h2>
     <div class="actions">
@@ -677,6 +736,56 @@
       status.textContent = `Thanks ${name}! "${idea}" idea saved (${saved.length} total).`;
       document.getElementById('reqForm').reset();
     }
+
+    // Live Weather via Open-Meteo free API
+    async function fetchWeather() {
+      const sel = document.getElementById('citySelect');
+      const status = document.getElementById('weatherStatus');
+      const out = document.getElementById('liveWeather');
+      if (!sel || !out) return;
+      const [lat, lon] = sel.value.split(',');
+      status.textContent = 'Updating...';
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+        const data = await res.json();
+        const temp = Math.round(data.current_weather.temperature);
+        out.textContent = `${temp}°C LIVE`;
+        status.textContent = `${temp}°C`;
+      } catch {
+        status.textContent = 'Offline';
+      }
+    }
+    fetchWeather();
+
+    // Render & Delete saved watch face requests
+    function renderRequests() {
+      const box = document.getElementById('savedList');
+      if (!box) return;
+      const saved = JSON.parse(localStorage.getItem('vishu_requests') || '[]');
+      box.innerHTML = saved.map((r, i) => `
+        <div class="saved-item">
+          <div>
+            <strong>${r.idea}</strong> — ${r.name}
+            <small>${r.msg || 'No extra notes'} • ${r.time}</small>
+          </div>
+          <button class="del-btn" onclick="deleteRequest(${i})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteRequest(idx) {
+      const saved = JSON.parse(localStorage.getItem('vishu_requests') || '[]');
+      saved.splice(idx, 1);
+      localStorage.setItem('vishu_requests', JSON.stringify(saved));
+      renderRequests();
+    }
+
+    const _origSubmit = submitRequest;
+    submitRequest = function(e) {
+      _origSubmit(e);
+      renderRequests();
+    };
+    renderRequests();
   </script>
 </body>
 </html>
