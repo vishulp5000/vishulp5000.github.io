@@ -36,7 +36,7 @@
 <script>
 const feeds={
   top:'https://feeds.bbci.co.uk/hindi/rss.xml',
-  india:'https://www.bhaskar.com/rss-v1--category-1061.xml',
+  india:'https://news.google.com/rss/headlines/section/topic/NATION?hl=hi&gl=IN&ceid=IN:hi',
   tech:'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=hi&gl=IN&ceid=IN:hi',
   sports:'https://news.google.com/rss/headlines/section/topic/SPORTS?hl=hi&gl=IN&ceid=IN:hi',
   biz:'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=hi&gl=IN&ceid=IN:hi'
@@ -54,7 +54,7 @@ async function loadNews(k,btn){
   try{
     const url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feeds[k]);
     const j=await fetch(url).then(r=>r.json());
-    if(!j.items||!j.items.length)throw 0;
+    if(!j.items||!j.items.length){j=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://feeds.bbci.co.uk/hindi/rss.xml')).then(r=>r.json());} if(!j.items||!j.items.length)throw 0;
     box.innerHTML=j.items.slice(0,15).map(it=>{
       const img=getImg(it);
       const dt=it.pubDate?new Date(it.pubDate.replace(' ','T')).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
