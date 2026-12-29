@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habits & Water · VISHU ARC</title>
+<link rel="stylesheet" href="style.css?v=8">
+<style>
+.card-h{background:rgba(8,16,32,.85);border:1px solid rgba(0,229,255,.3);border-radius:16px;padding:16px;margin:14px 0}
+.bar{height:12px;background:rgba(0,229,255,.12);border-radius:99px;overflow:hidden;margin:10px 0}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#00e5ff,#22d3ee);box-shadow:0 0 12px #00e5ff;transition:width .35s}
+.hbtn{padding:8px 14px;border-radius:10px;border:1px solid #00e5ff;background:rgba(0,229,255,.14);color:#e2e8f0;font-weight:800;cursor:pointer}
+.hbtn.p{background:#00e5ff;color:#020617}
+.hrow{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,229,255,.2);margin:8px 0;background:rgba(2,6,23,.55);cursor:pointer}
+.hrow.done{border-color:#22c55e;background:rgba(34,197,94,.12)}
+.hrow.done span{text-decoration:line-through;color:#86efac}
+.add-row{display:flex;gap:8px;margin-top:10px}
+.add-row input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(0,229,255,.35);background:#020617;color:#fff}
+.del{background:none;border:none;color:#f87171;font-weight:900;font-size:16px;cursor:pointer;padding:0 6px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand">VISHU ARC</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="timer.html">Timer</a>
+    <a href="gym.html">Gym</a>
+    <a href="markets.html">Markets</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>
+<main class="container" style="padding-bottom:90px">
+  <h1>HABITS & WATER</h1>
+  <div class="card-h">
+    <div style="display:flex;justify-content:space-between;font-weight:800">
+      <span>WATER INTAKE</span><span id="wtxt" style="color:#00e5ff">0.00 / 3.50 L</span>
+    </div>
+    <div class="bar"><div class="fill" id="wbar"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="hbtn p" onclick="addW(0.25)">+250 ml</button>
+      <button class="hbtn p" onclick="addW(0.5)">+500 ml</button>
+      <button class="hbtn" onclick="addW(-0.25)">-250 ml</button>
+      <button class="hbtn" onclick="setW(0)">Reset</button>
+    </div>
+  </div>
+  <div class="card-h">
+    <div style="display:flex;justify-content:space-between;font-weight:800">
+      <span>DAILY HABITS</span><span id="ptxt" style="color:#00e5ff">0%</span>
+    </div>
+    <div class="bar"><div class="fill" id="pbar"></div></div>
+    <div id="list"></div>
+    <div class="add-row">
+      <input id="inp" placeholder="Add new habit...">
+      <button class="hbtn p" onclick="addH()">ADD</button>
+    </div>
+  </div>
+</main>
+<script>
+const today=new Date().toISOString().slice(0,10);
+const def=['Gym / Workout','Protein Goal Hit','7+ Hours Sleep','10k Steps','No Junk Sugar','25m Focus Session'].map(t=>({t,d:false}));
+let st=JSON.parse(localStorage.getItem('vishu_habits')||'null');
+if(!st)st={day:today,water:0,items:def};
+else if(st.day!==today){st.day=today;st.water=0;st.items.forEach(i=>i.d=false)}
+const save=()=>{localStorage.setItem('vishu_habits',JSON.stringify(st));render()};
+const addW=v=>{st.water=Math.max(0,+(st.water+v).toFixed(2));save()};
+const setW=v=>{st.water=v;save()};
+const addH=()=>{const v=document.getElementById('inp').value.trim();if(!v)return;st.items.push({t:v,d:false});document.getElementById('inp').value='';save()};
+const tog=i=>{st.items[i].d=!st.items[i].d;save()};
+const del=(e,i)=>{e.stopPropagation();st.items.splice(i,1);save()};
+function render(){
+  document.getElementById('wtxt').textContent=`${st.water.toFixed(2)} / 3.50 L`;
+  document.getElementById('wbar').style.width=Math.min(100,st.water/3.5*100)+'%';
+  const done=st.items.filter(x=>x.d).length,pct=st.items.length?Math.round(done/st.items.length*100):0;
+  document.getElementById('ptxt').textContent=pct+'%';
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('list').innerHTML=st.items.map((x,i)=>`<div class="hrow ${x.d?'done':''}" onclick="tog(${i})"><span>${x.d?'✅ ':'⬜ '}${x.t}</span><button class="del" onclick="del(event,${i})">×</button></div>`).join('');
+}
+render();
+</script>
+<script src="effects.js"></script>
+</body>
+</html>
