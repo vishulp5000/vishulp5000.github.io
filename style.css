@@ -783,3 +783,5 @@ h1 {
     0 4px 10px rgba(0, 0, 0, 0.7),
     0 0 14px color-mix(in srgb, var(--accent) 75%, transparent) !important;
 }
+
+body{padding-bottom:92px!important;}
