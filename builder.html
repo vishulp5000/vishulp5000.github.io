@@ -14,7 +14,7 @@ canvas{display:block;margin:12px auto;max-width:100%;border-radius:50%;box-shado
 </head>
 <body>
 <div class="container">
-<nav><a class="nav-brand" href="index.html">VISHU ARC</a><div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="about.html">About</a></div></nav>
+<nav><a class="nav-brand" href="index.html">VISHU ARC</a><div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="about.html">About</a> <a href="timer.html">Timer</a> <a href="habits.html">Habits</a> <a href="markets.html">Markets</a></div></nav>
 <header><div class="badge">CANVAS STUDIO</div><h1>FACE LAB</h1></header>
 <canvas id="wf" width="300" height="300"></canvas>
 <div class="box">
@@ -48,6 +48,6 @@ ctx.font='800 13px system-ui';ctx.fillStyle='#fff';ctx.fillText(n,150,240);
 function dl(){const l=document.createElement('a');l.download='vishu_face.png';l.href=wf.toDataURL();l.click();}
 draw();setInterval(draw,1000);
 </script>
-<script src="effects.js"></script>
+<script src="effects.js?v=2"></script>
 </body>
 </html>
