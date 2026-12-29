@@ -41,7 +41,7 @@ document.body.append(sb);
 
 const vb=document.createElement('button');
 vb.style.cssText=btnStyle+';right:16px';vb.textContent='VOICE';
-const routes={home:'index.html',news:'news.html',gym:'gym.html',protein:'protein.html',calc:'calc.html',builder:'builder.html',game:'game.html',about:'about.html',timer:'timer.html',focus:'timer.html',habit:'habits.html',market:'markets.html',crypto:'markets.html',quiz:'game.html'};
+const routes={home:'index.html',news:'news.html',gym:'gym.html',protein:'protein.html',calc:'calc.html',builder:'builder.html',game:'game.html',about:'about.html',timer:'timer.html',focus:'timer.html',habit:'habits.html',market:'markets.html',crypto:'markets.html',quiz:'quiz.html',music:'music.html',song:'music.html'};
 const themes={gold:'gold',cyan:'cyan',crimson:'crimson',red:'crimson',ice:'ice',stealth:'ice'};
 vb.onclick=()=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

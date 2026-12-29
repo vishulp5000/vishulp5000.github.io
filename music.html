@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym Music · VISHU ARC</title>
+<link rel="stylesheet" href="style.css?v=10">
+<style>
+.mwrap{background:rgba(8,16,32,.9);border:1px solid rgba(0,229,255,.35);border-radius:18px;padding:18px;margin:14px 0;text-align:center}
+.eq{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:44px;margin:12px auto}
+.eq i{display:block;width:6px;height:8px;border-radius:4px;background:#00e5ff;box-shadow:0 0 10px #00e5ff}
+.eq.on i{animation:bp .7s ease-in-out infinite alternate}
+.eq.on i:nth-child(2){animation-delay:.15s}.eq.on i:nth-child(3){animation-delay:.3s}
+.eq.on i:nth-child(4){animation-delay:.1s}.eq.on i:nth-child(5){animation-delay:.25s}
+@keyframes bp{from{height:8px}to{height:40px}}
+.cbtn{padding:10px 16px;border-radius:12px;border:1px solid #00e5ff;background:rgba(0,229,255,.15);color:#e2e8f0;font-weight:800;cursor:pointer}
+.cbtn.p{background:#00e5ff;color:#020617;box-shadow:0 0 14px rgba(0,229,255,.6)}
+.trk{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,229,255,.22);margin:7px 0;background:rgba(2,6,23,.65);cursor:pointer;text-align:left;font-size:13px;font-weight:700}
+.trk.now{border-color:#00e5ff;background:rgba(0,229,255,.16);color:#00e5ff}
+audio{width:100%;margin-top:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand">VISHU ARC</a>
+  <div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="about.html">About</a><a href="timer.html">Timer</a><a href="habits.html">Habits</a><a href="markets.html">Markets</a><a href="quiz.html">Quiz</a><a href="music.html">Music</a></div>
+</nav>
+<main class="container" style="padding-bottom:92px">
+  <h1>GYM MUSIC</h1>
+  <div class="mwrap">
+    <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="now" style="font-weight:800;color:#00e5ff;font-size:15px">Tap Live Radio or Add Your MP3s</div>
+    <audio id="au" controls></audio>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+      <button class="cbtn" onclick="step(-1)">⏮ Prev</button>
+      <button class="cbtn p" onclick="playPause()">▶ / ⏸</button>
+      <button class="cbtn" onclick="step(1)">Next ⏭</button>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+      <label class="cbtn p" style="cursor:pointer">+ Add MP3 Songs<input id="fi" type="file" accept="audio/*" multiple hidden></label>
+      <button class="cbtn" onclick="playRadio()">📻 Live Radio</button>
+    </div>
+  </div>
+  <div id="plist"></div>
+</main>
+<script>
+const au=document.getElementById('au'),eq=document.getElementById('eq'),now=document.getElementById('now');
+let list=[],idx=0;
+au.onplay=()=>eq.classList.add('on');
+au.onpause=au.onended=()=>eq.classList.remove('on');
+au.onended=()=>{if(list.length)step(1)};
+function playAt(i){
+  if(!list.length)return;
+  idx=(i+list.length)%list.length;
+  au.src=list[idx].url;now.textContent='🎵 '+list[idx].name;au.play().catch(()=>{});render();
+}
+function playRadio(){
+  au.src='https://ice4.somafm.com/groovesalad-128-mp3';
+  now.textContent='📻 Live: SomaFM Groove Salad (128k MP3)';au.play().catch(()=>{});
+}
+const step=d=>playAt(idx+d);
+const playPause=()=>au.paused?au.play().catch(()=>{}):au.pause();
+document.getElementById('fi').onchange=e=>{
+  const added=[...e.target.files].map(f=>({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}));
+  list=list.concat(added);if(list.length===added.length)playAt(0);else render();
+};
+function render(){
+  document.getElementById('plist').innerHTML=list.map((t,i)=>`<div class="trk ${i===idx?'now':''}" onclick="playAt(${i})"><span>${i===idx?'🔊 ':'🎵 '}${t.name}</span><span>${i+1}</span></div>`).join('');
+}
+</script>
+<script src="effects.js?v=4"></script>
+</body>
+</html>
