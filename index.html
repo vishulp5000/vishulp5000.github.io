@@ -16,20 +16,47 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       line-height: 1.5;
-      padding: 20px 16px 48px;
+      padding: 16px 16px 48px;
     }
 
     .container { max-width: 720px; margin: 0 auto; }
 
-    /* Header */
+    /* Sticky Mini Nav */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #152238;
+    }
+    .nav-brand {
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: 14px;
+      color: var(--accent);
+    }
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      font-size: 13px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
     header {
       text-align: center;
-      padding: 28px 12px 24px;
+      padding: 20px 12px 16px;
     }
 
     .badge {
@@ -40,7 +67,7 @@
       letter-spacing: 2px;
       padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     h1 {
@@ -56,13 +83,12 @@
       font-size: 15px;
     }
 
-    /* Live Theme Switcher */
     .themes {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin: 22px 0 30px;
+      margin: 20px 0 16px;
     }
 
     .theme-btn {
@@ -82,16 +108,106 @@
       box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
     }
 
-    /* Section Title */
+    /* Animated Watch Frames */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+      50% { box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 80%, transparent); }
+    }
+
+    @keyframes eyeBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    .watch-showcase {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 22px 0 32px;
+    }
+
+    .watch-frame {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      padding: 8px;
+      background: #0d1117;
+      border: 3px solid var(--accent);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .watch-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .aod-frame {
+      background: #000000;
+      border-color: var(--accent2);
+      animation: none;
+      box-shadow: 0 0 22px color-mix(in srgb, var(--accent2) 45%, transparent);
+      flex-direction: column;
+    }
+
+    .aod-eyes {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      animation: eyeBlink 2s infinite;
+    }
+
+    .aod-time {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--accent);
+      margin-top: 22px;
+    }
+
+    .aod-sub {
+      font-size: 11px;
+      color: #b8c7d9;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    .aod-badge {
+      width: 78px !important;
+      height: auto !important;
+      border-radius: 4px !important;
+      border: 1px solid var(--accent);
+      margin-top: 18px;
+    }
+
+    .preview-label {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+
     h2 {
-      font-size: 16px;
+      font-size: 15px;
       letter-spacing: 2px;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin: 28px 0 14px;
     }
 
-    /* Watch Face Cards Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -103,17 +219,16 @@
       border: 1px solid #1a273d;
       border-radius: 16px;
       padding: 20px;
+      cursor: pointer;
       transition: transform 0.2s, border-color 0.2s;
     }
 
-    .card:hover {
+    .card:hover, .card:active {
       border-color: var(--accent);
       transform: translateY(-2px);
     }
 
-    .card.featured {
-      border-color: var(--accent);
-    }
+    .card.featured { border-color: var(--accent); }
 
     .tag {
       font-size: 11px;
@@ -149,98 +264,97 @@
       color: #cfe3f9;
     }
 
+    /* Action / Contact Buttons */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #041018;
+    }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--accent);
+    }
+
+    /* Modal Popup */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 99;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .modal h3 { color: var(--accent); margin-bottom: 8px; font-size: 22px; }
+    .modal p { color: #d1e2f5; font-size: 14px; margin-bottom: 14px; }
+    .modal ul { color: var(--muted); font-size: 13px; padding-left: 18px; margin-bottom: 18px; }
+    .modal li { margin-bottom: 6px; }
+    .modal-close {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #041018;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
     footer {
       text-align: center;
       margin-top: 40px;
       color: var(--muted);
       font-size: 13px;
     }
-
     footer span { color: var(--accent); }
-
-    .watch-showcase {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      flex-wrap: wrap;
-      margin: 24px 0 32px;
-    }
-
-    .watch-frame {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      padding: 8px;
-      background: #0d1117;
-      border: 3px solid var(--accent);
-      box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .watch-frame img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .aod-frame {
-      background: #000000;
-      border-color: var(--accent2);
-      box-shadow: 0 0 20px color-mix(in srgb, var(--accent2) 35%, transparent);
-      flex-direction: column;
-    }
-
-    .aod-eyes {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-    }
-
-    .aod-time {
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: var(--accent);
-      margin-top: 22px;
-    }
-
-    .aod-sub {
-      font-size: 11px;
-      color: #b8c7d9;
-      margin-top: 4px;
-      letter-spacing: 1px;
-    }
-
-    .aod-badge {
-      width: 78px !important;
-      height: auto !important;
-      border-radius: 4px !important;
-      border: 1px solid var(--accent);
-      margin-top: 18px;
-    }
-
-    .preview-label {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 1.5px;
-      margin-top: 8px;
-      text-transform: uppercase;
-    }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
+    <nav>
+      <div class="nav-brand">VISHU ARC</div>
+      <div class="nav-links">
+        <a href="#preview">Preview</a>
+        <a href="#collection">Collection</a>
+        <a href="#connect">Connect</a>
+      </div>
+    </nav>
+
+    <header id="preview">
       <div class="badge">WEAR OS • WFF 4</div>
       <h1>VISHU ARC</h1>
       <p class="subtitle">Custom AMOLED Watch Faces designed &amp; built for Samsung Galaxy Watch 4 Classic.</p>
@@ -271,12 +385,12 @@
       </div>
     </div>
 
-    <h2>My Collection</h2>
+    <h2 id="collection">My Collection (Tap any card)</h2>
     <section class="grid">
-      <article class="card featured">
+      <article class="card featured" onclick="openModal('vishu')">
         <div class="tag">Flagship Edition</div>
         <h3>VISHU ARC</h3>
-        <p>Dual counter-rotating Arc Reactor, blinking eyes, custom geometric pill badge, 4 suit themes &amp; 8-spoke dynamic AOD.</p>
+        <p>Dual counter-rotating Arc Reactor, blinking eyes, custom geometric pill badge &amp; 8-spoke dynamic AOD.</p>
         <div class="chips">
           <span class="chip">4 Themes</span>
           <span class="chip">Live Battery Arc</span>
@@ -285,7 +399,7 @@
         </div>
       </article>
 
-      <article class="card">
+      <article class="card" onclick="openModal('mark85')">
         <div class="tag">Original Armor</div>
         <h3>JARVIS MARK 85</h3>
         <p>High-contrast AMOLED armor HUD with custom dual bitmap digits, live BPM, Steps, Battery &amp; Weather.</p>
@@ -296,7 +410,7 @@
         </div>
       </article>
 
-      <article class="card">
+      <article class="card" onclick="openModal('aurora')">
         <div class="tag">Ambient HUD</div>
         <h3>JARVIS AURORA</h3>
         <p>Northern lights sky dial with retro-LCD panels, wide squared tech clock and live rotating battery needle.</p>
@@ -307,7 +421,7 @@
         </div>
       </article>
 
-      <article class="card">
+      <article class="card" onclick="openModal('lcd')">
         <div class="tag">Tactical Series</div>
         <h3>JARVIS X1 LCD</h3>
         <p>Pitch-black honeycomb tactical layout featuring bold hexagonal 7-segment bitmap digits and live goal arcs.</p>
@@ -319,18 +433,81 @@
       </article>
     </section>
 
+    <h2 id="connect">Connect &amp; Share</h2>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/vishulp5000" target="_blank">GitHub Profile</a>
+      <button class="btn btn-outline" onclick="shareSite()">Share Website</button>
+    </div>
+
     <footer>
       Built by <span>Vishu</span> right from Android • Powered by GitHub Pages
     </footer>
   </div>
 
+  <!-- Interactive Detail Modal -->
+  <div class="modal-bg" id="modalBg" onclick="if(event.target === this) closeModal()">
+    <div class="modal">
+      <h3 id="mTitle"></h3>
+      <p id="mDesc"></p>
+      <ul id="mSpecs"></ul>
+      <button class="modal-close" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
   <script>
+    const details = {
+      vishu: {
+        title: 'VISHU ARC',
+        desc: 'Signature Wear OS Watch Face built with WFF 4 for Galaxy Watch 4 Classic (450x450 AMOLED).',
+        specs: ['4 Live Suit Themes (Cyan, Gold, Crimson, Ice)', 'Counter-rotating dual Arc Reactor + eye blink', 'Custom Stark-Tech VISHU pill badge', '8-spoke dynamic battery AOD + Weather °C']
+      },
+      mark85: {
+        title: 'JARVIS MARK 85',
+        desc: 'Original Iron Man armor layout with crisp custom bitmap digits and live sensor readouts.',
+        specs: ['Dual white & crimson bitmap fonts', 'Live Heart Rate & Step Counter', 'Weather & dynamic battery percent']
+      },
+      aurora: {
+        title: 'JARVIS AURORA',
+        desc: 'Cool northern lights gradient dial with retro-LCD panels and analog battery needle.',
+        specs: ['Live rotating red battery needle', 'Backlit retro-LCD trapezoid panels', 'Wide squared tech digital clock']
+      },
+      lcd: {
+        title: 'JARVIS X1 LCD',
+        desc: 'Ultra-battery-friendly tactical pitch-black honeycomb HUD.',
+        specs: ['Custom hexagonal 7-segment bitmap digits', 'Live battery & step-goal curved arcs', 'True AMOLED black background']
+      }
+    };
+
     function setTheme(primary, secondary, btn) {
       document.documentElement.style.setProperty('--accent', primary);
       document.documentElement.style.setProperty('--accent2', secondary);
-
       document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+    }
+
+    function openModal(key) {
+      const d = details[key];
+      document.getElementById('mTitle').textContent = d.title;
+      document.getElementById('mDesc').textContent = d.desc;
+      document.getElementById('mSpecs').innerHTML = d.specs.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('modalBg').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBg').classList.remove('open');
+    }
+
+    function shareSite() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'VISHU ARC — Wear OS Watch Faces',
+          text: 'Check out my custom Wear OS watch faces built from my phone!',
+          url: window.location.href
+        });
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert('Website link copied!');
+      }
     }
   </script>
 </body>
