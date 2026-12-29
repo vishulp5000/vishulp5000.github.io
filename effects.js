@@ -87,47 +87,21 @@ document.body.append(vb);
 })();
 
 
-/* vishu-bansuri-bgm */
+
+/* vishu-yt-bgm */
 (()=>{
   const cur=(location.pathname.split('/').pop()||'index.html').toLowerCase();
   if(!['','index.html','game.html','cricket.html'].includes(cur))return;
-  let ctx=null,started=false,idx=0,droneOn=false;
-  // Raag Bhupali (C#4 pentatonic: Sa Re Ga Pa Dha Sa' Re' Ga')
-  const mel=[277.2,311.1,349.2,415.3,466.2,554.4,466.2,415.3,349.2,415.3,349.2,311.1,277.2,0,349.2,415.3,554.4,622.3,554.4,466.2,415.3,349.2,311.1,277.2,0];
-  function startDrone(){
-    if(droneOn||!ctx)return;droneOn=true;
-    [138.6,207.6].forEach(fr=>{
-      const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
-      o.type='sine';o.frequency.value=fr;fl.type='lowpass';fl.frequency.value=320;
-      g.gain.value=0.014;o.connect(fl);fl.connect(g);g.connect(ctx.destination);o.start();
-    });
-  }
-  function note(){
-    if(!ctx||localStorage.getItem('vishu_sfx')==='0')return;
-    const f=mel[idx++%mel.length];if(!f)return;
-    const t=ctx.currentTime,dur=1.15;
-    // Breathy bansuri tone + gentle vibrato LFO
-    const o=ctx.createOscillator(),lfo=ctx.createOscillator(),lg=ctx.createGain();
-    const fl=ctx.createBiquadFilter(),g=ctx.createGain();
-    o.type='sine';o.frequency.setValueAtTime(f*0.985,t);
-    o.frequency.exponentialRampToValueAtTime(f,t+0.12);
-    lfo.frequency.value=5.2;lg.gain.value=3.0;lfo.connect(lg);lg.connect(o.frequency);
-    fl.type='lowpass';fl.frequency.value=1200;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.055,t+0.18);
-    g.gain.exponentialRampToValueAtTime(0.032,t+dur*0.7);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(fl);fl.connect(g);g.connect(ctx.destination);
-    o.start(t);lfo.start(t);o.stop(t+dur+0.05);lfo.stop(t+dur+0.05);
-  }
-  function startFlute(){
-    if(started)return;started=true;
-    try{
-      ctx=new (window.AudioContext||window.webkitAudioContext)();
-      if(ctx.state==='suspended')ctx.resume();
-      startDrone();note();setInterval(note,950);
-    }catch{}
-  }
-  document.addEventListener('pointerdown',startFlute,{once:true});
-  document.addEventListener('click',startFlute,{once:true});
+  const b=document.createElement('button');
+  b.textContent='🎹 PIANO';
+  b.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:99;padding:8px 14px;border-radius:99px;font-weight:800;font-size:12px;letter-spacing:1px;border:1px solid #00e5ff;background:rgba(5,12,24,.92);color:#00e5ff;box-shadow:0 0 14px rgba(0,229,255,.45);cursor:pointer';
+  let box=null;
+  b.onclick=()=>{
+    if(box){box.remove();box=null;b.textContent='🎹 PIANO';return}
+    box=document.createElement('div');
+    box.style.cssText='position:fixed;bottom:62px;left:50%;transform:translateX(-50%);width:290px;height:164px;border-radius:14px;overflow:hidden;border:1px solid #00e5ff;box-shadow:0 0 24px rgba(0,229,255,.45);z-index:100;background:#000';
+    box.innerHTML='<iframe width="100%" height="100%" src="https://www.youtube-nocookie.com/embed/3NycM9lYdRI?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen style="border:0"></iframe>';
+    document.body.appendChild(box);b.textContent='✕ CLOSE';
+  };
+  document.body.appendChild(b);
 })();
