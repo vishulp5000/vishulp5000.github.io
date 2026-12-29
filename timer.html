@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus Timer · VISHU ARC</title>
+<link rel="stylesheet" href="style.css?v=8">
+<style>
+.ring-wrap{position:relative;width:240px;height:240px;margin:20px auto}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:38px;font-weight:900;color:#00e5ff;text-shadow:0 0 18px rgba(0,229,255,.7)}
+.ring-mode{font-size:11px;letter-spacing:2px;color:#94a3b8;margin-top:4px}
+.preset-row,.ctrl-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.tbtn{padding:10px 16px;border-radius:12px;border:1px solid #00e5ff;background:rgba(0,229,255,.12);color:#e2e8f0;font-weight:800;cursor:pointer}
+.tbtn.active,.tbtn.primary{background:#00e5ff;color:#020617;box-shadow:0 0 16px rgba(0,229,255,.55)}
+.stat-pill{display:inline-block;padding:8px 16px;border-radius:99px;border:1px solid rgba(0,229,255,.35);background:rgba(5,12,24,.7);font-weight:700;margin-top:8px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand">VISHU ARC</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="gym.html">Gym</a>
+    <a href="habits.html">Habits</a>
+    <a href="markets.html">Markets</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>
+<main class="container" style="text-align:center;padding-bottom:90px">
+  <h1>FOCUS TIMER</h1>
+  <div class="preset-row">
+    <button class="tbtn active" onclick="setMode(25,'FOCUS',this)">25m Focus</button>
+    <button class="tbtn" onclick="setMode(5,'BREAK',this)">5m Break</button>
+    <button class="tbtn" onclick="setMode(15,'DEEP',this)">15m Deep</button>
+  </div>
+  <div class="ring-wrap">
+    <svg width="240" height="240">
+      <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(0,229,255,.15)" stroke-width="10"/>
+      <circle id="arc" cx="120" cy="120" r="106" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linecap="round" stroke-dasharray="666" stroke-dashoffset="0" style="filter:drop-shadow(0 0 10px #00e5ff);transition:stroke-dashoffset .5s linear"/>
+    </svg>
+    <div class="ring-time"><span id="clock">25:00</span><span class="ring-mode" id="mode">FOCUS</span></div>
+  </div>
+  <div class="ctrl-row">
+    <button class="tbtn primary" id="go" onclick="toggle()">START</button>
+    <button class="tbtn" onclick="resetT()">RESET</button>
+  </div>
+  <div class="stat-pill">Completed Sessions: <span id="done" style="color:#00e5ff">0</span></div>
+</main>
+<script>
+const C=666;let total=1500,left=1500,iv=null,modeName='FOCUS';
+const el=id=>document.getElementById(id);
+let done=+localStorage.getItem('vishu_pomo_done')||0;el('done').textContent=done;
+function draw(){
+  const m=String(Math.floor(left/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');
+  el('clock').textContent=`${m}:${s}`;
+  el('arc').style.strokeDashoffset=C*(1-left/total);
+  document.title=`${m}:${s} · ${modeName}`;
+}
+function setMode(min,name,b){
+  clearInterval(iv);iv=null;el('go').textContent='START';
+  document.querySelectorAll('.preset-row .tbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');modeName=name;el('mode').textContent=name;
+  total=left=min*60;draw();
+}
+function chime(){
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  try{const a=new (AudioContext||webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+  o.frequency.value=880;g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);
+  o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch{}
+}
+function toggle(){
+  if(iv){clearInterval(iv);iv=null;el('go').textContent='RESUME';return}
+  el('go').textContent='PAUSE';
+  iv=setInterval(()=>{
+    if(--left<=0){clearInterval(iv);iv=null;left=0;draw();chime();
+      if(modeName==='FOCUS'){done++;localStorage.setItem('vishu_pomo_done',done);el('done').textContent=done}
+      el('go').textContent='START';return}
+    draw();
+  },1000);
+}
+function resetT(){clearInterval(iv);iv=null;left=total;el('go').textContent='START';draw()}
+draw();
+</script>
+<script src="effects.js"></script>
+</body>
+</html>
