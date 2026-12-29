@@ -169,3 +169,32 @@ const details = {
       renderRequests();
     };
     renderRequests();
+
+(()=>{
+  function fmt12(d){
+    let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0'),s=String(d.getSeconds()).padStart(2,'0');
+    const ap=h>=12?'PM':'AM';
+    h=String(h%12||12).padStart(2,'0');
+    return {h,m,s,ap};
+  }
+  const img=document.querySelector('img[src*="vishu_arc"]');
+  let actBox=null;
+  if(img&&img.parentElement){
+    const p=img.parentElement;
+    p.style.position='relative';
+    actBox=document.createElement('div');
+    actBox.style.cssText='position:absolute;top:56.5%;left:50%;transform:translate(-50%,-50%);width:79%;background:#000;border:1px solid rgba(0,229,255,.5);border-radius:8px;padding:3px 4px;display:flex;align-items:center;justify-content:center;gap:5px;z-index:5;box-shadow:0 0 12px rgba(0,229,255,.25);pointer-events:none;font-family:Orbitron,sans-serif;';
+    p.appendChild(actBox);
+  }
+  function tick(){
+    const t=fmt12(new Date());
+    if(actBox){
+      actBox.innerHTML=`<span style="color:#fff;font-size:19px;font-weight:900;letter-spacing:1px">${t.h}<span style="color:#ff3b30">:</span>${t.m}<span style="color:#ff3b30">:</span>${t.s}</span><span style="color:#00e5ff;font-size:10px;font-weight:900;border:1px solid #00e5ff;border-radius:4px;padding:1px 4px">${t.ap}</span>`;
+    }
+    const at=document.getElementById('aod-time')||document.querySelector('.aod-time');
+    if(at){
+      at.innerHTML=`${t.h}:${t.m}<span style="font-size:13px;vertical-align:super;margin-left:5px;color:#00e5ff;border:1px solid #00e5ff;border-radius:4px;padding:1px 5px">${t.ap}</span>`;
+    }
+  }
+  tick();setInterval(tick,1000);
+})();
