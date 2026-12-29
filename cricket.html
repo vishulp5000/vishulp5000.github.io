@@ -62,7 +62,7 @@ async function loadC(){
     $('clist').innerHTML=window._ms.map((m,i)=>{
       const ind=/india/i.test(m.title);
       const sc=(m.scores||[]).map(s=>`${flagOf(s.inning)}${s.inning}: ${s.r}/${s.w} (${s.o})`).join(' · ');
-      return `<div class="ccard ${ind?'ind':''}" onclick="openSC(${i})"><span class="cbadge">${ind?'🇮🇳 INDIA':(m.type||'LIVE')}</span><div class="ctitle">${flagOf(m.title)}${m.title}</div>${sc?`<div class="cscore">${sc}</div>`:''}<div class="cstat">${m.status||m.desc||''}</div>${m.potm?`<div style="font-size:11.5px;color:#facc15;margin-top:4px;font-weight:800">🏆 POTM: ${m.potm}</div>`:''}</div>`;
+      return `<div class="ccard" onclick="openSC(${i})"><span class="cbadge" style="background:${m.title.includes('*')?'#ef4444':'#334155'}">${m.title.includes('*')?'🔴 LIVE':'SCORE'}</span><div class="ctitle">${flagOf(m.title)}${m.title}</div>${sc?`<div class="cscore">${sc}</div>`:''}<div class="cstat">${m.status||m.desc||''}</div>${m.potm?`<div style="font-size:11.5px;color:#facc15;margin-top:4px;font-weight:800">🏆 POTM: ${m.potm}</div>`:''}</div>`;
     }).join('');
   }catch{$('cst').textContent='cricket.json update ho rahi hai — 1 min baad REFRESH dabao!'}
 }
