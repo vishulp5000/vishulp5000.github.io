@@ -86,50 +86,48 @@ document.body.append(vb);
   });
 })();
 
-/* vishu-jazz-bgm */
+
+/* vishu-bansuri-bgm */
 (()=>{
   const cur=(location.pathname.split('/').pop()||'index.html').toLowerCase();
   if(!['','index.html','game.html','cricket.html'].includes(cur))return;
-  let ctx=null,started=false,step=0;
-  // Warm jazz progression: Dm9 -> G13 -> Cmaj9 -> A7
-  const chords=[
-    [293.7,349.2,440.0,523.3,659.3],
-    [196.0,329.6,392.0,493.9,587.3],
-    [261.6,329.6,392.0,493.9,587.3],
-    [220.0,277.2,329.6,392.0,466.2]
-  ];
-  const bass=[146.8,196.0,130.8,110.0];
-  function tickJazz(){
-    if(!ctx||localStorage.getItem('vishu_sfx')==='0')return;
-    const t=ctx.currentTime,ci=step%4;
-    // Soft Rhodes-style staggered jazz chord
-    chords[ci].forEach((f,i)=>{
+  let ctx=null,started=false,idx=0,droneOn=false;
+  // Raag Bhupali (C#4 pentatonic: Sa Re Ga Pa Dha Sa' Re' Ga')
+  const mel=[277.2,311.1,349.2,415.3,466.2,554.4,466.2,415.3,349.2,415.3,349.2,311.1,277.2,0,349.2,415.3,554.4,622.3,554.4,466.2,415.3,349.2,311.1,277.2,0];
+  function startDrone(){
+    if(droneOn||!ctx)return;droneOn=true;
+    [138.6,207.6].forEach(fr=>{
       const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
-      o.type='triangle';o.frequency.value=f;
-      fl.type='lowpass';fl.frequency.setValueAtTime(1100,t+i*.06);fl.frequency.exponentialRampToValueAtTime(320,t+2.2);
-      g.gain.setValueAtTime(0.0001,t+i*.06);
-      g.gain.exponentialRampToValueAtTime(0.022,t+i*.06+.04);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+i*.06+2.6);
-      o.connect(fl);fl.connect(g);g.connect(ctx.destination);
-      o.start(t+i*.06);o.stop(t+i*.06+2.7);
+      o.type='sine';o.frequency.value=fr;fl.type='lowpass';fl.frequency.value=320;
+      g.gain.value=0.014;o.connect(fl);fl.connect(g);g.connect(ctx.destination);o.start();
     });
-    // Walking jazz bass note
-    const bo=ctx.createOscillator(),bg=ctx.createGain();
-    bo.type='sine';bo.frequency.value=bass[ci];
-    bg.gain.setValueAtTime(0.0001,t);
-    bg.gain.exponentialRampToValueAtTime(0.055,t+.05);
-    bg.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
-    bo.connect(bg);bg.connect(ctx.destination);bo.start(t);bo.stop(t+1.5);
-    step++;
   }
-  function startJazz(){
+  function note(){
+    if(!ctx||localStorage.getItem('vishu_sfx')==='0')return;
+    const f=mel[idx++%mel.length];if(!f)return;
+    const t=ctx.currentTime,dur=1.15;
+    // Breathy bansuri tone + gentle vibrato LFO
+    const o=ctx.createOscillator(),lfo=ctx.createOscillator(),lg=ctx.createGain();
+    const fl=ctx.createBiquadFilter(),g=ctx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(f*0.985,t);
+    o.frequency.exponentialRampToValueAtTime(f,t+0.12);
+    lfo.frequency.value=5.2;lg.gain.value=3.0;lfo.connect(lg);lg.connect(o.frequency);
+    fl.type='lowpass';fl.frequency.value=1200;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.055,t+0.18);
+    g.gain.exponentialRampToValueAtTime(0.032,t+dur*0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(fl);fl.connect(g);g.connect(ctx.destination);
+    o.start(t);lfo.start(t);o.stop(t+dur+0.05);lfo.stop(t+dur+0.05);
+  }
+  function startFlute(){
     if(started)return;started=true;
     try{
       ctx=new (window.AudioContext||window.webkitAudioContext)();
       if(ctx.state==='suspended')ctx.resume();
-      tickJazz();setInterval(tickJazz,2800);
+      startDrone();note();setInterval(note,950);
     }catch{}
   }
-  document.addEventListener('pointerdown',startJazz,{once:true});
-  document.addEventListener('click',startJazz,{once:true});
+  document.addEventListener('pointerdown',startFlute,{once:true});
+  document.addEventListener('click',startFlute,{once:true});
 })();
