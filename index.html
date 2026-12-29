@@ -557,7 +557,6 @@
           <img src="images/vishu_arc.png" alt="VISHU ARC Watch Face">
           <img class="aod-eyes" src="images/aod_eyes.png" alt="Live Eyes">
           <div class="active-reactor"></div>
-          <div class="active-clock-pill" id="activeClock">--:<span>--</span>:--</div>
           <div class="active-temp-pill" id="activeTemp">--°C</div>
         </div>
         <div class="preview-label">Active Display</div>
@@ -768,8 +767,6 @@
       if (lt) lt.textContent = `${hh}:${mm}`;
       if (ls) ls.textContent = `:${ss}:`;
       if (ld) ld.textContent = `${days[now.getDay()]}, ${now.getDate()} ${mons[now.getMonth()]}`;
-      const ac = document.getElementById('activeClock');
-      if (ac) ac.innerHTML = `${hh}:<span>${mm}</span>:${ss}`;
     }
     updateClock();
     setInterval(updateClock, 1000);
