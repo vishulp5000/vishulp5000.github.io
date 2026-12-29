@@ -199,32 +199,3 @@ const details = {
   tick();setInterval(tick,1000);
 })();
 
-/* vishu-bgm */
-(()=>{
-  let ctx=null,started=false,ch=0;
-  const chords=[[220,261.6,329.6,392],[174.6,220,261.6,329.6],[261.6,329.6,392,493.9],[196,246.9,293.7,329.6]];
-  function playChord(){
-    if(!ctx||localStorage.getItem('vishu_sfx')==='0')return;
-    const t=ctx.currentTime,notes=chords[ch++%chords.length];
-    notes.forEach(freq=>{
-      const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
-      o.type='sine';o.frequency.value=freq;
-      f.type='lowpass';f.frequency.value=700;
-      g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(0.025,t+1.8);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+5.6);
-      o.connect(f);f.connect(g);g.connect(ctx.destination);
-      o.start(t);o.stop(t+5.8);
-    });
-  }
-  function startBGM(){
-    if(started)return;started=true;
-    try{
-      ctx=new (window.AudioContext||window.webkitAudioContext)();
-      if(ctx.state==='suspended')ctx.resume();
-      playChord();setInterval(playChord,5400);
-    }catch{}
-  }
-  document.addEventListener('pointerdown',startBGM,{once:true});
-  document.addEventListener('click',startBGM,{once:true});
-})();

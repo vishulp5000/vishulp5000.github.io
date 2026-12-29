@@ -85,3 +85,51 @@ document.body.append(vb);
     else if(ic[h])a.textContent=ic[h]+' '+t;
   });
 })();
+
+/* vishu-jazz-bgm */
+(()=>{
+  const cur=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+  if(!['','index.html','game.html','cricket.html'].includes(cur))return;
+  let ctx=null,started=false,step=0;
+  // Warm jazz progression: Dm9 -> G13 -> Cmaj9 -> A7
+  const chords=[
+    [293.7,349.2,440.0,523.3,659.3],
+    [196.0,329.6,392.0,493.9,587.3],
+    [261.6,329.6,392.0,493.9,587.3],
+    [220.0,277.2,329.6,392.0,466.2]
+  ];
+  const bass=[146.8,196.0,130.8,110.0];
+  function tickJazz(){
+    if(!ctx||localStorage.getItem('vishu_sfx')==='0')return;
+    const t=ctx.currentTime,ci=step%4;
+    // Soft Rhodes-style staggered jazz chord
+    chords[ci].forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
+      o.type='triangle';o.frequency.value=f;
+      fl.type='lowpass';fl.frequency.setValueAtTime(1100,t+i*.06);fl.frequency.exponentialRampToValueAtTime(320,t+2.2);
+      g.gain.setValueAtTime(0.0001,t+i*.06);
+      g.gain.exponentialRampToValueAtTime(0.022,t+i*.06+.04);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+i*.06+2.6);
+      o.connect(fl);fl.connect(g);g.connect(ctx.destination);
+      o.start(t+i*.06);o.stop(t+i*.06+2.7);
+    });
+    // Walking jazz bass note
+    const bo=ctx.createOscillator(),bg=ctx.createGain();
+    bo.type='sine';bo.frequency.value=bass[ci];
+    bg.gain.setValueAtTime(0.0001,t);
+    bg.gain.exponentialRampToValueAtTime(0.055,t+.05);
+    bg.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+    bo.connect(bg);bg.connect(ctx.destination);bo.start(t);bo.stop(t+1.5);
+    step++;
+  }
+  function startJazz(){
+    if(started)return;started=true;
+    try{
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended')ctx.resume();
+      tickJazz();setInterval(tickJazz,2800);
+    }catch{}
+  }
+  document.addEventListener('pointerdown',startJazz,{once:true});
+  document.addEventListener('click',startJazz,{once:true});
+})();
