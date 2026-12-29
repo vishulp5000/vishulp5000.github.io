@@ -46,6 +46,11 @@
 </div>
 </main>
 <script>
+function flagOf(t){
+  const m=[[/india/i,'🇮🇳'],[/australia/i,'🇦🇺'],[/england/i,'🏴󠁧󠁢󠁥󠁮󠁧󠁿'],[/pakistan/i,'🇵🇰'],[/south africa/i,'🇿🇦'],[/new zealand/i,'🇳🇿'],[/sri lanka/i,'🇱🇰'],[/bangladesh/i,'🇧🇩'],[/afghanistan/i,'🇦🇫'],[/west indies/i,'🏝️']];
+  for(const [r,f] of m)if(r.test(t))return f+' ';
+  return '🏏 ';
+}
 async function loadC(){
   const st=document.getElementById('cst'),box=document.getElementById('clist');
   try{
@@ -56,7 +61,7 @@ async function loadC(){
     const sorted=[...ms].sort((a,b)=>(/india/i.test(b.title)?1:0)-(/india/i.test(a.title)?1:0));
     window._ms=sorted;box.innerHTML=sorted.map(m=>{
       const ind=/india/i.test(m.title);
-      return `<div class="ccard ${ind?'ind':''}" style="cursor:pointer" onclick="openSC(${sorted.indexOf(m)})"><span class="cbadge">${ind?'🇮🇳 INDIA':'LIVE / SCORE'}</span><div class="ctitle">${m.title}</div>${m.desc&&m.desc!==m.title?`<div class="cdesc">${m.desc}</div>`:''}<div class="clink">View Scorecard Here →</div></div>`;
+      return `<div class="ccard ${ind?'ind':''}" style="cursor:pointer" onclick="openSC(${sorted.indexOf(m)})"><span class="cbadge">${ind?'🇮🇳 INDIA':'LIVE / SCORE'}</span><div class="ctitle">${m.title.split(/\s+v\s+/i).map(p=>flagOf(p)+p.trim()).join(" <span style=\"color:#00e5ff\">vs</span> ")}</div>${m.desc&&m.desc!==m.title?`<div class="cdesc">${m.desc}</div>`:''}<div class="clink">View Scorecard Here →</div></div>`;
     }).join('');
   }catch{
     st.textContent='cricket.json ban rahi hai — 1 min baad REFRESH dabao!';
@@ -70,8 +75,12 @@ function openSC(i){
   document.getElementById('mbadge').style.color=ind?'#020617':'#fff';
   document.getElementById('mtitle').textContent=m.title;
   const parts=m.title.split(/\s+v\s+/i);
-  document.getElementById('mscores').innerHTML=parts.map(p=>`<div style="padding:10px 12px;border-radius:12px;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);font-family:Orbitron,sans-serif;font-weight:800;font-size:14px;color:#00e5ff">${p.trim()}</div>`).join('');
-  document.getElementById('mdesc').textContent=(m.desc&&m.desc!==m.title?m.desc:'Live match summary from ESPNcricinfo.')+' · Auto-updates every 15 min.';
+  document.getElementById('mscores').innerHTML=parts.map(p=>{
+    const sc=p.match(/(\d+\/?\d*\s*\*?)/);const score=sc?sc[1]:'—';
+    const name=p.replace(/\d+\/?\d*\s*\*?/,'').trim();
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,rgba(0,229,255,.14),rgba(2,6,23,.9));border:1px solid rgba(0,229,255,.4);box-shadow:0 4px 12px rgba(0,0,0,.4)"><span style="font-weight:800;font-size:14px;color:#f1f5f9">${flagOf(name)}${name}</span><span style="font-family:Orbitron,sans-serif;font-weight:900;font-size:16px;color:#00e5ff">${score}</span></div>`;
+  }).join('');
+  document.getElementById('mdesc').textContent=(m.desc&&m.desc!==m.title?m.desc:'Live match summary from ESPNcricinfo.')+' · Auto-updates every 15 min. (Full player scorecard ke liye neeche Ball-by-Ball tap karo.)';
   document.getElementById('mlink').href=m.link||'https://www.espncricinfo.com/live-cricket-score';
   document.getElementById('cmod').style.display='flex';
 }
