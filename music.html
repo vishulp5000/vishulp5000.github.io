@@ -30,7 +30,17 @@ audio{width:100%;margin-top:10px;border-radius:10px}
   <div class="mwrap">
     <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="now" style="font-weight:800;color:#00e5ff;font-size:15px">Tap Live Radio or Add Your MP3s</div>
-    <audio id="au" controls></audio>
+    <audio id="au"></audio>
+    <div style="margin-top:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(145deg,#0b1930,#040914);border:1px solid rgba(0,229,255,.55);box-shadow:0 10px 24px rgba(0,0,0,.7),0 0 20px rgba(0,229,255,.3),inset 0 1px 0 rgba(255,255,255,.18)">
+      <div style="display:flex;justify-content:space-between;font-family:Orbitron,sans-serif;font-size:11px;font-weight:800;color:#00e5ff;margin-bottom:8px;letter-spacing:1px">
+        <span id="ct">00:00</span><span id="stTxt" style="color:#94a3b8">READY</span><span id="dt">LIVE</span>
+      </div>
+      <input id="seek" type="range" min="0" max="100" value="0" style="width:100%;accent-color:#00e5ff;height:6px;cursor:pointer;filter:drop-shadow(0 0 6px #00e5ff)">
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#00e5ff;font-weight:800">
+        <span>🔊</span>
+        <input id="vol" type="range" min="0" max="1" step="0.05" value="1" style="flex:1;accent-color:#00e5ff;height:5px;cursor:pointer">
+      </div>
+    </div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
       <button class="cbtn" onclick="step(-1)">⏮ Prev</button>
       <button class="cbtn p" onclick="playPause()">▶ / ⏸</button>
@@ -50,8 +60,13 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 <script>
 const au=document.getElementById('au'),eq=document.getElementById('eq'),now=document.getElementById('now');
 let list=[],idx=0;
-au.onplay=()=>eq.classList.add('on');
-au.onpause=au.onended=()=>eq.classList.remove('on');
+const ft=t=>{if(!isFinite(t))return'00:00';return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')};
+const sk=document.getElementById('seek'),ct=document.getElementById('ct'),dt=document.getElementById('dt'),stT=document.getElementById('stTxt');
+au.ontimeupdate=()=>{ct.textContent=ft(au.currentTime);if(isFinite(au.duration)&&au.duration>0){dt.textContent=ft(au.duration);sk.value=(au.currentTime/au.duration)*100}else{dt.textContent='LIVE';sk.value=100}};
+sk.oninput=()=>{if(isFinite(au.duration)&&au.duration>0)au.currentTime=(sk.value/100)*au.duration};
+document.getElementById('vol').oninput=e=>{au.volume=+e.target.value};
+au.onplay=()=>{eq.classList.add('on');stT.textContent='PLAYING';stT.style.color='#4ade80'};
+au.onpause=au.onended=()=>{eq.classList.remove('on');stT.textContent='PAUSED';stT.style.color='#94a3b8'};
 au.onended=()=>{if(list.length)step(1)};
 function playAt(i){
   if(!list.length)return;
