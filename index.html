@@ -341,6 +341,45 @@
       font-size: 13px;
     }
     footer span { color: var(--accent); }
+
+    body {
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #1e2f4a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .aod-sec {
+      font-size: 12px;
+      color: var(--accent2);
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: 2px;
+    }
   </style>
 </head>
 <body>
@@ -377,8 +416,9 @@
       <div>
         <div class="watch-frame aod-frame">
           <img class="aod-eyes" src="images/aod_eyes.png" alt="AOD Eyes">
-          <div class="aod-time">07:10</div>
-          <div class="aod-sub">SAT, 26 DEC</div>
+          <div class="aod-time" id="liveTime">--:--</div>
+          <div class="aod-sec" id="liveSec">--</div>
+          <div class="aod-sub" id="liveDate">---</div>
           <img class="aod-badge" src="images/vishu_badge.png" alt="VISHU">
         </div>
         <div class="preview-label">Always-On Display</div>
@@ -386,8 +426,14 @@
     </div>
 
     <h2 id="collection">My Collection (Tap any card)</h2>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
+      <button class="filter-btn" onclick="filterCards('flagship', this)">Flagship</button>
+      <button class="filter-btn" onclick="filterCards('tactical', this)">Tactical</button>
+      <button class="filter-btn" onclick="filterCards('ambient', this)">Ambient</button>
+    </div>
     <section class="grid">
-      <article class="card featured" onclick="openModal('vishu')">
+      <article class="card featured" data-cat="flagship" onclick="openModal('vishu')">
         <div class="tag">Flagship Edition</div>
         <h3>VISHU ARC</h3>
         <p>Dual counter-rotating Arc Reactor, blinking eyes, custom geometric pill badge &amp; 8-spoke dynamic AOD.</p>
@@ -399,7 +445,7 @@
         </div>
       </article>
 
-      <article class="card" onclick="openModal('mark85')">
+      <article class="card" data-cat="flagship" onclick="openModal('mark85')">
         <div class="tag">Original Armor</div>
         <h3>JARVIS MARK 85</h3>
         <p>High-contrast AMOLED armor HUD with custom dual bitmap digits, live BPM, Steps, Battery &amp; Weather.</p>
@@ -410,7 +456,7 @@
         </div>
       </article>
 
-      <article class="card" onclick="openModal('aurora')">
+      <article class="card" data-cat="ambient" onclick="openModal('aurora')">
         <div class="tag">Ambient HUD</div>
         <h3>JARVIS AURORA</h3>
         <p>Northern lights sky dial with retro-LCD panels, wide squared tech clock and live rotating battery needle.</p>
@@ -421,7 +467,7 @@
         </div>
       </article>
 
-      <article class="card" onclick="openModal('lcd')">
+      <article class="card" data-cat="tactical" onclick="openModal('lcd')">
         <div class="tag">Tactical Series</div>
         <h3>JARVIS X1 LCD</h3>
         <p>Pitch-black honeycomb tactical layout featuring bold hexagonal 7-segment bitmap digits and live goal arcs.</p>
@@ -509,6 +555,50 @@
         alert('Website link copied!');
       }
     }
+
+    // Save selected theme permanently in browser
+    const _origSetTheme = setTheme;
+    setTheme = function(primary, secondary, btn) {
+      _origSetTheme(primary, secondary, btn);
+      localStorage.setItem('vishu_theme', JSON.stringify({ primary, secondary, label: btn.textContent }));
+    };
+
+    (function loadSavedTheme() {
+      const saved = localStorage.getItem('vishu_theme');
+      if (!saved) return;
+      try {
+        const { primary, secondary, label } = JSON.parse(saved);
+        const match = Array.from(document.querySelectorAll('.theme-btn')).find(b => b.textContent === label);
+        if (match) _origSetTheme(primary, secondary, match);
+      } catch {}
+    })();
+
+    // Filter cards live
+    function filterCards(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'block' : 'none';
+      });
+    }
+
+    // Live real-time watch preview clock
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+      const mons = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      const lt = document.getElementById('liveTime');
+      const ls = document.getElementById('liveSec');
+      const ld = document.getElementById('liveDate');
+      if (lt) lt.textContent = `${hh}:${mm}`;
+      if (ls) ls.textContent = `:${ss}:`;
+      if (ld) ld.textContent = `${days[now.getDay()]}, ${now.getDate()} ${mons[now.getMonth()]}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
   </script>
 </body>
 </html>
