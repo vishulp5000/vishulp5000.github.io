@@ -57,7 +57,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 // 4. Sci-Fi Click Sound (Web Audio API — zero MP3 files)
 let ac;
 document.addEventListener('click',e=>{
-  if(!e.target.closest('button,a,.card'))return;
+  if(localStorage.getItem('vishu_sfx')==='off'||!e.target.closest('button,a,.card'))return;
   try{
     ac=ac||new(window.AudioContext||window.webkitAudioContext)();
     const o=ac.createOscillator(),g=ac.createGain();
@@ -68,3 +68,19 @@ document.addEventListener('click',e=>{
     o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.07);
   }catch{}
 });
+
+// 5. Floating SFX Mute/Unmute Toggle
+const sb = document.createElement('button');
+const updSfx = () => { sb.textContent = localStorage.getItem('vishu_sfx') === 'off' ? 'SFX: OFF' : 'SFX: ON'; };
+Object.assign(sb.style, {
+  position: 'fixed', left: '16px', bottom: '18px', zIndex: '50',
+  padding: '10px 14px', borderRadius: '999px', border: '1px solid #223554',
+  background: '#0b1424', color: '#cfe0f5', fontWeight: '700',
+  fontSize: '12px', letterSpacing: '1px', cursor: 'pointer'
+});
+sb.onclick = () => {
+  localStorage.setItem('vishu_sfx', localStorage.getItem('vishu_sfx') === 'off' ? 'on' : 'off');
+  updSfx();
+};
+updSfx();
+document.body.appendChild(sb);
