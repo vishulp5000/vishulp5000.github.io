@@ -2,46 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Arc Reflex — VISHU ARC</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Arcade · VISHU ARC</title>
 <link rel="stylesheet" href="style.css?v=10">
 <style>
-#arena{position:relative;width:100%;height:340px;background:#040810;border:2px solid var(--accent);border-radius:18px;overflow:hidden;margin:12px 0;touch-action:manipulation;box-shadow:0 0 22px rgba(0,240,255,.2)}
-.orb{position:absolute;width:54px;height:54px;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
-.orb.good{background:radial-gradient(circle,#fff 0%,var(--accent) 45%,#003344 100%);box-shadow:0 0 18px var(--accent);color:#001}
-.orb.bad{background:radial-gradient(circle,#ffaaaa 0%,#ff2233 55%,#440000 100%);box-shadow:0 0 16px #ff2233;color:#fff}
+.gtabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.gtab{padding:8px 14px;border-radius:99px;border:1px solid rgba(0,229,255,.4);background:rgba(5,12,24,.8);color:#e2e8f0;font-weight:800;cursor:pointer}
+.gtab.on{background:#00e5ff;color:#020617;box-shadow:0 0 14px rgba(0,229,255,.65)}
+.gbox{background:rgba(8,16,32,.88);border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:16px;margin:12px 0;text-align:center}
+#arena{position:relative;height:250px;background:#020617;border-radius:14px;border:1px solid rgba(0,229,255,.3);overflow:hidden;margin:10px 0}
+.dot{position:absolute;width:44px;height:44px;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%)}
+.gbtn{padding:9px 18px;border-radius:10px;border:none;background:#00e5ff;color:#020617;font-weight:900;cursor:pointer}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:250px;margin:12px auto}
+.cell{height:74px;border-radius:12px;border:1px solid rgba(0,229,255,.4);background:#020617;color:#00e5ff;font-size:32px;font-weight:900;cursor:pointer}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;margin:12px auto}
+.mc{height:64px;border-radius:12px;border:1px solid rgba(0,229,255,.35);background:#0b1930;color:#fff;font-size:24px;cursor:pointer}
+.mc.op{background:#00e5ff;color:#020617;box-shadow:0 0 12px rgba(0,229,255,.6)}
 </style>
 </head>
 <body>
-<div class="container">
-<nav><a class="nav-brand" href="index.html">VISHU ARC</a><div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html" class="active">Game</a><a href="timer.html">Timer</a><a href="habits.html">Habits</a><a href="markets.html">Markets</a><a href="quiz.html">Quiz</a><a href="music.html">Music</a><a href="about.html">About</a></div></nav>
-<header><div class="badge">ARCADE MINI GAME</div><h1>ARC REFLEX</h1><p class="subtitle">Tap cyan cores (+1) • Avoid red traps (-2)</p></header>
-<section class="stats-grid">
-<div class="stat-box"><b id="sc">0</b><span>Score</span></div>
-<div class="stat-box"><b id="tm">30</b><span>Time</span></div>
-<div class="stat-box"><b id="hi">0</b><span>Best</span></div>
-</section>
-<div id="arena"></div>
-<button class="btn btn-primary" style="width:100%;justify-content:center" id="sbtn" onclick="startGame()">Start Game</button>
-</div>
+<nav class="nav">
+  <a href="index.html" class="nav-brand">VISHU ARC</a>
+  <div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="timer.html">Timer</a><a href="habits.html">Habits</a><a href="markets.html">Markets</a><a href="quiz.html">Quiz</a><a href="music.html">Music</a><a href="about.html">About</a></div>
+</nav>
+<main class="container" style="padding-bottom:92px">
+  <h1>CYBER ARCADE</h1>
+  <div class="gtabs">
+    <button class="gtab on" onclick="sw('g1',this)">⚡ Arc Reflex</button>
+    <button class="gtab" onclick="sw('g2',this)">❌ Tic-Tac-Toe</button>
+    <button class="gtab" onclick="sw('g3',this)">🃏 Memory Flip</button>
+  </div>
+  <div id="g1" class="gbox">
+    <div>Score: <b id="rs" style="color:#00e5ff">0</b> · Time: <b id="rt">30</b>s · Best: <b id="rb" style="color:#4ade80">0</b></div>
+    <div id="arena"></div>
+    <button class="gbtn" onclick="startRef()">START 30s</button>
+  </div>
+  <div id="g2" class="gbox" style="display:none">
+    <div id="tst" style="font-weight:800;color:#00e5ff">Your Turn (X) vs JARVIS (O)</div>
+    <div class="ttt" id="tgrid"></div>
+    <button class="gbtn" onclick="initTTT()">NEW GAME</button>
+  </div>
+  <div id="g3" class="gbox" style="display:none">
+    <div>Moves: <b id="mm" style="color:#00e5ff">0</b> · <span id="mst">Match all 6 pairs!</span></div>
+    <div class="mem" id="mgrid"></div>
+    <button class="gbtn" onclick="initMem()">SHUFFLE</button>
+  </div>
+</main>
 <script>
-const st=localStorage.getItem('vishu_theme');
-if(st){try{const t=JSON.parse(st);document.documentElement.style.setProperty('--accent',t.primary);document.documentElement.style.setProperty('--accent2',t.secondary);}catch{}}
-let score=0,time=30,loop=null,spawn=null,best=+localStorage.getItem('vishu_best')||0;
-hi.textContent=best;
-function addOrb(){
-const el=document.createElement('div'),bad=Math.random()<0.25;
-el.className='orb '+(bad?'bad':'good');el.textContent=bad?'X':'ARC';
-el.style.left=(12+Math.random()*76)+'%';el.style.top=(14+Math.random()*72)+'%';
-el.onclick=()=>{score+=bad?-2:1;if(score<0)score=0;sc.textContent=score;el.remove();if(navigator.vibrate)navigator.vibrate(bad?60:20);};
-arena.appendChild(el);setTimeout(()=>el.remove(),bad?1200:1050);
+const $=id=>document.getElementById(id);
+function sw(id,b){['g1','g2','g3'].forEach(x=>$(x).style.display=x===id?'block':'none');document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+
+// 1. Arc Reflex
+let rs=0,rt=30,riv=null,rb=+localStorage.getItem('vishu_best')||0;$('rb').textContent=rb;
+function spawn(){
+  if(rt<=0)return;
+  const d=document.createElement('div'),bad=Math.random()<.28;
+  d.className='dot';d.style.left=(12+Math.random()*76)+'%';d.style.top=(15+Math.random()*70)+'%';
+  d.style.background=bad?'#ef4444':'#00e5ff';d.style.boxShadow=bad?'0 0 14px #ef4444':'0 0 14px #00e5ff';
+  d.onclick=()=>{rs=Math.max(0,rs+(bad?-2:1));$('rs').textContent=rs;if(navigator.vibrate)navigator.vibrate(bad?80:20);d.remove();spawn()};
+  $('arena').innerHTML='';$('arena').appendChild(d);
 }
-function startGame(){
-stopAll();score=0;time=30;sc.textContent=0;tm.textContent=30;arena.innerHTML='';sbtn.textContent='Restart Game';
-loop=setInterval(()=>{time--;tm.textContent=time;if(time<=0){stopAll();if(score>best){best=score;localStorage.setItem('vishu_best',best);hi.textContent=best;}arena.innerHTML=`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--accent)">Game Over! Score: ${score}</div>`;}},1000);
-spawn=setInterval(addOrb,550);addOrb();
+function startRef(){
+  clearInterval(riv);rs=0;rt=30;$('rs').textContent=0;$('rt').textContent=30;spawn();
+  riv=setInterval(()=>{if(--rt<=0){clearInterval(riv);$('arena').innerHTML='';if(rs>rb){rb=rs;localStorage.setItem('vishu_best',rb);$('rb').textContent=rb}}$('rt').textContent=rt},1000);
 }
-function stopAll(){clearInterval(loop);clearInterval(spawn);loop=spawn=null;}
+
+// 2. Tic-Tac-Toe
+let bd,over;const W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const win=b=>W.find(([a,c,d])=>b[a]&&b[a]===b[c]&&b[a]===b[d]);
+function initTTT(){bd=Array(9).fill('');over=false;$('tst').textContent='Your Turn (X)';drawTTT()}
+function drawTTT(){$('tgrid').innerHTML=bd.map((v,i)=>`<button class="cell" onclick="move(${i})">${v}</button>`).join('')}
+function move(i){
+  if(over||bd[i])return;bd[i]='X';drawTTT();
+  if(win(bd)){$('tst').textContent='YOU WIN! 🏆';over=true;return}
+  const em=bd.map((v,k)=>v?'':k).filter(v=>v!=='');
+  if(!em.length){$('tst').textContent='DRAW!';over=true;return}
+  const pick=em[Math.floor(Math.random()*em.length)];
+  bd[pick]='O';drawTTT();
+  if(win(bd)){$('tst').textContent='JARVIS WINS! 🤖';over=true}
+}
+initTTT();
+
+// 3. Memory Flip
+let mc,op,mm;
+function initMem(){
+  const e=['⚡','🔥','🚀','💎','🎯','🤖'];mc=[...e,...e].sort(()=>Math.random()-.5).map(v=>({v,f:0,m:0}));
+  op=[];mm=0;$('mm').textContent=0;$('mst').textContent='Match all 6 pairs!';drawMem();
+}
+function drawMem(){$('mgrid').innerHTML=mc.map((c,i)=>`<button class="mc ${c.f||c.m?'op':''}" onclick="flip(${i})">${c.f||c.m?c.v:'?'}</button>`).join('')}
+function flip(i){
+  if(op.length===2||mc[i].f||mc[i].m)return;mc[i].f=1;op.push(i);drawMem();
+  if(op.length===2){mm++;$('mm').textContent=mm;const [a,b]=op;
+    if(mc[a].v===mc[b].v){mc[a].m=mc[b].m=1;op=[];drawMem();if(mc.every(x=>x.m))$('mst').textContent=`DONE in ${mm} moves! 🏆`}
+    else setTimeout(()=>{mc[a].f=mc[b].f=0;op=[];drawMem()},550);
+  }
+}
+initMem();
 </script>
 <script src="effects.js?v=5"></script>
 </body>
