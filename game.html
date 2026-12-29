@@ -33,6 +33,11 @@
     <button class="gtab" onclick="sw('g3',this)">🃏 Memory Flip</button>
     <button class="gtab" onclick="sw('g4',this)">🐍 Neon Snake</button>
     <button class="gtab" onclick="sw('g5',this)">🔢 Guess 1-100</button>
+    <button class="gtab" onclick="sw('g6',this)">✊ RPS</button>
+    <button class="gtab" onclick="sw('g7',this)">➕ Speed Math</button>
+    <button class="gtab" onclick="sw('g8',this)">🎨 Color Match</button>
+    <button class="gtab" onclick="sw('g9',this)">💣 Mini Mines</button>
+    <button class="gtab" onclick="sw('g10',this)">🪙 Coin Flip</button>
   </div>
   <div id="g1" class="gbox">
     <div>Score: <b id="rs" style="color:#00e5ff">0</b> · Time: <b id="rt">30</b>s · Best: <b id="rb" style="color:#4ade80">0</b></div>
@@ -67,10 +72,49 @@
     </div>
     <div id="h5" class="hbox"><b>🔢 Guess 1-100:</b> Computer ne 1–100 me ek secret number chhupaya hai. Number daalo — hint milega <b>Too High</b> ya <b>Too Low</b>. Kam attempts me jeeto!</div>
   </div>
+  <div id="g6" class="gbox" style="display:none">
+    <div id="rpst" style="font-weight:800;color:#00e5ff;margin-bottom:10px">Pick your move!</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
+      <button class="gbtn" onclick="rps(0)">✊ Stone</button><button class="gbtn" onclick="rps(1)">✋ Paper</button><button class="gbtn" onclick="rps(2)">✌️ Scissor</button>
+    </div>
+    <div>Wins: <b id="rw" style="color:#4ade80">0</b> · Loss: <b id="rl" style="color:#f87171">0</b> <button class="hbtn" onclick="togH('h6')">❓ Help</button></div>
+    <div id="h6" class="hbox"><b>✊ RPS:</b> Stone beats Scissor, Scissor beats Paper, Paper beats Stone. JARVIS ko harao!</div>
+  </div>
+  <div id="g7" class="gbox" style="display:none">
+    <div>Score: <b id="ms" style="color:#00e5ff">0</b> · Time: <b id="mt">30</b>s</div>
+    <div id="mq" style="font-size:28px;font-weight:900;margin:12px 0;color:#fff">Press Start</div>
+    <div id="mopt" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px"></div>
+    <button class="gbtn" onclick="startMath()">START 30s</button><button class="hbtn" onclick="togH('h7')">❓ Help</button>
+    <div id="h7" class="hbox"><b>➕ Speed Math:</b> 30 second me jitne ho sake sahi answer tap karo!</div>
+  </div>
+  <div id="g8" class="gbox" style="display:none">
+    <div>Score: <b id="cs" style="color:#00e5ff">0</b></div>
+    <div id="cword" style="font-size:32px;font-weight:900;margin:14px 0">CYAN</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
+      <button class="gbtn" style="background:#ef4444;color:#fff" onclick="cPick('RED')">RED</button>
+      <button class="gbtn" style="background:#00e5ff" onclick="cPick('CYAN')">CYAN</button>
+      <button class="gbtn" style="background:#22c55e" onclick="cPick('GREEN')">GREEN</button>
+      <button class="gbtn" style="background:#facc15" onclick="cPick('YELLOW')">YELLOW</button>
+    </div>
+    <button class="hbtn" onclick="togH('h8')">❓ Help</button>
+    <div id="h8" class="hbox"><b>🎨 Color Match:</b> Word mat padho—jis <b>RANG (color)</b> me word likha hai wo button tap karo!</div>
+  </div>
+  <div id="g9" class="gbox" style="display:none">
+    <div id="mnst" style="font-weight:800;color:#00e5ff">Safe boxes: 0 (2 hidden bombs!)</div>
+    <div class="ttt" id="mngrid"></div>
+    <button class="gbtn" onclick="initMines()">NEW BOARD</button><button class="hbtn" onclick="togH('h9')">❓ Help</button>
+    <div id="h9" class="hbox"><b>💣 Mini Mines:</b> 9 boxes me 2 bombs chhupe hain. Safe boxes tap karke score badhao!</div>
+  </div>
+  <div id="g10" class="gbox" style="display:none">
+    <div id="coin" style="font-size:58px;margin:10px 0">🪙</div>
+    <div id="cfst" style="font-weight:800;color:#00e5ff;margin-bottom:10px">Heads ya Tails?</div>
+    <button class="gbtn" onclick="flipC('HEADS')">HEADS</button> <button class="gbtn" onclick="flipC('TAILS')">TAILS</button><button class="hbtn" onclick="togH('h10')">❓ Help</button>
+    <div id="h10" class="hbox"><b>🪙 Coin Flip:</b> Apna call choose karo—50/50 luck vs JARVIS!</div>
+  </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);const togH=id=>{const e=$(id);e.style.display=e.style.display==="block"?"none":"block"};
-function sw(id,b){['g1','g2','g3','g4','g5'].forEach(x=>$(x).style.display=x===id?'block':'none');document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function sw(id,b){['g1','g2','g3','g4','g5','g6','g7','g8','g9','g10'].forEach(x=>$(x).style.display=x===id?'block':'none');document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 
 // 1. Arc Reflex
 let rs=0,rt=30,riv=null,rb=+localStorage.getItem('vishu_best')||0;$('rb').textContent=rb;
@@ -151,6 +195,37 @@ function chkG(){
   else $('gst').textContent=v>sec?`📉 Too High! (${v}) · Try #${att}`:`📈 Too Low! (${v}) · Try #${att}`;
 }
 initG();
+
+// 6. RPS
+let rw=0,rl=0;const rn=['Stone','Paper','Scissor'];
+function rps(u){
+  const b=Math.floor(Math.random()*3);
+  if(u===b)$('rpst').textContent=`Draw! Both ${rn[u]}`;
+  else if((u-b+3)%3===1){rw++;$('rw').textContent=rw;$('rpst').textContent=`You Win! ${rn[u]} beats ${rn[b]} 🏆`}
+  else{rl++;$('rl').textContent=rl;$('rpst').textContent=`JARVIS Wins! ${rn[b]} beats ${rn[u]} 🤖`}
+}
+// 7. Speed Math
+let ms=0,mt=30,miv=null,mans=0;
+function nextQ(){
+  const a=2+Math.floor(Math.random()*12),b=2+Math.floor(Math.random()*12),op=['+','-','×'][Math.floor(Math.random()*3)];
+  mans=op==='+'?a+b:op==='-'?a-b:a*b;$('mq').textContent=`${a} ${op} ${b} = ?`;
+  const opts=[mans,mans+2,mans-1,mans+3].sort(()=>Math.random()-.5);
+  $('mopt').innerHTML=opts.map(v=>`<button class="gbtn" onclick="ansM(${v})">${v}</button>`).join('');
+}
+function ansM(v){if(mt<=0)return;if(v===mans)ms++;else ms=Math.max(0,ms-1);$('ms').textContent=ms;nextQ()}
+function startMath(){clearInterval(miv);ms=0;mt=30;$('ms').textContent=0;$('mt').textContent=30;nextQ();miv=setInterval(()=>{if(--mt<=0){clearInterval(miv);$('mq').textContent=`Done! Score: ${ms}`;$('mopt').innerHTML=''}$('mt').textContent=mt},1000)}
+// 8. Color Match
+const cols={RED:'#ef4444',CYAN:'#00e5ff',GREEN:'#22c55e',YELLOW:'#facc15'},ck=Object.keys(cols);let cs=0,curC='CYAN';
+function nextC(){const w=ck[Math.floor(Math.random()*4)];curC=ck[Math.floor(Math.random()*4)];$('cword').textContent=w;$('cword').style.color=cols[curC]}
+function cPick(c){if(c===curC)cs++;else cs=Math.max(0,cs-1);$('cs').textContent=cs;nextC()}
+nextC();
+// 9. Mini Mines
+let bombs,mSafe,mOver;
+function initMines(){bombs=new Set();while(bombs.size<2)bombs.add(Math.floor(Math.random()*9));mSafe=0;mOver=false;$('mnst').textContent='Safe: 0 (2 hidden bombs!)';$('mngrid').innerHTML=Array.from({length:9},(_,i)=>`<button class="cell" onclick="tapM(this,${i})">?</button>`).join('')}
+function tapM(b,i){if(mOver||b.disabled)return;b.disabled=true;if(bombs.has(i)){b.textContent='💥';b.style.background='#7f1d1d';mOver=true;$('mnst').textContent='BOOM! Game Over!'}else{b.textContent='💎';b.style.background='rgba(0,229,255,.2)';mSafe++;$('mnst').textContent=mSafe===7?'🏆 YOU CLEARED ALL 7!':`Safe: ${mSafe} / 7`}}
+initMines();
+// 10. Coin Flip
+function flipC(p){const res=Math.random()<.5?'HEADS':'TAILS';$('coin').textContent=res==='HEADS'?'👑':'⚡';$('cfst').textContent=p===res?`🎉 ${res}! YOU WIN!`:`🤖 ${res}! Better luck next time!`}
 </script>
 <script src="effects.js?v=5"></script>
 </body>
