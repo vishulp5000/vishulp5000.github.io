@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Live News — VISHU ARC</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00f0ff">
+<link rel="stylesheet" href="style.css">
+<style>
+.news-card{display:block;text-decoration:none;background:var(--card);border:1px solid #1a273d;border-radius:14px;padding:14px;margin-bottom:10px;transition:.2s}
+.news-card:hover,.news-card:active{border-color:var(--accent);transform:translateY(-1px)}
+.news-card h3{color:var(--text);font-size:15px;line-height:1.4;margin-bottom:6px}
+.news-card small{color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<div class="container">
+<nav><a class="nav-brand" href="index.html">VISHU ARC</a><div class="nav-links"><a href="index.html">Home</a><a class="active" href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="about.html">About</a></div></nav>
+<header><div class="badge">LIVE FEED</div><h1>GOOGLE NEWS</h1><p class="subtitle">Real-time headlines updated straight from Google News.</p></header>
+<div class="filters" style="justify-content:center">
+<button class="filter-btn active" onclick="loadNews('TOP',this)">Top</button>
+<button class="filter-btn" onclick="loadNews('TECHNOLOGY',this)">Tech</button>
+<button class="filter-btn" onclick="loadNews('NATION',this)">India</button>
+<button class="filter-btn" onclick="loadNews('SPORTS',this)">Sports</button>
+<button class="filter-btn" onclick="loadNews('BUSINESS',this)">Business</button>
+</div>
+<div id="newsList"><div class="box" style="text-align:center;color:var(--muted)">Loading live headlines...</div></div>
+<footer>Built by <span>Vishu</span> • Live via Google News RSS</footer>
+</div>
+<script>
+const st=localStorage.getItem('vishu_theme');
+if(st){try{const t=JSON.parse(st);document.documentElement.style.setProperty('--accent',t.primary);document.documentElement.style.setProperty('--accent2',t.secondary);}catch{}}
+async function loadNews(topic,btn){
+  if(btn){document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  newsList.innerHTML='<div class="box" style="text-align:center;color:var(--muted)">Loading '+topic+' news...</div>';
+  const rss=topic==='TOP'?'https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en':`https://news.google.com/rss/headlines/section/topic/${topic}?hl=en-IN&gl=IN&ceid=IN:en`;
+  try{
+    const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss));
+    const d=await r.json();
+    if(!d.items||!d.items.length)throw 0;
+    newsList.innerHTML=d.items.slice(0,12).map(i=>`<a class="news-card" href="${i.link}" target="_blank" rel="noopener"><h3>${i.title}</h3><small>${(i.pubDate||'').slice(0,16)} • Open Article ↗</small></a>`).join('');
+  }catch{
+    newsList.innerHTML='<div class="box" style="text-align:center;color:#ff6b6b">Could not load live news right now. Check internet or try again.</div>';
+  }
+}
+loadNews('TOP');
+</script>
+<script src="effects.js"></script>
+</body>
+</html>
