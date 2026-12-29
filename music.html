@@ -38,7 +38,9 @@ audio{width:100%;margin-top:10px;border-radius:10px}
     </div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
       <label class="cbtn p" style="cursor:pointer">+ Add MP3 Songs<input id="fi" type="file" accept="audio/*" multiple hidden></label>
-      <button class="cbtn" onclick="playRadio()">📻 Live Radio</button>
+      <button class="cbtn" onclick="playTag('electronic')">🔥 Gym EDM</button>
+      <button class="cbtn" onclick="playTag('hindi')">🇮🇳 Hindi FM</button>
+      <button class="cbtn" onclick="playTag('lofi')">🎧 Lo-Fi</button>
     </div>
   </div>
   <div id="plist"></div>
@@ -54,9 +56,15 @@ function playAt(i){
   idx=(i+list.length)%list.length;
   au.src=list[idx].url;now.textContent='🎵 '+list[idx].name;au.play().catch(()=>{});render();
 }
-function playRadio(){
-  au.src='https://ice4.somafm.com/groovesalad-128-mp3';
-  now.textContent='📻 Live: SomaFM Groove Salad (128k MP3)';au.play().catch(()=>{});
+async function playTag(tag){
+  now.textContent='🔎 Finding live '+tag.toUpperCase()+' station...';
+  try{
+    const r=await fetch(`https://de1.api.radio-browser.info/json/stations/bytag/${tag}?limit=12&order=clickcount&reverse=true&hidebroken=true`).then(x=>x.json());
+    const ok=r.filter(s=>s.url_resolved&&s.url_resolved.startsWith('https://')&&/mp3|mpeg|aac/i.test(s.codec||'mp3'));
+    list=ok.map(s=>({name:'📻 '+s.name.trim(),url:s.url_resolved}));
+    if(!list.length)throw 0;
+    playAt(0);
+  }catch{now.textContent='Station busy — dubara tap karo ya apni MP3 add karo!'}
 }
 const step=d=>playAt(idx+d);
 const playPause=()=>au.paused?au.play().catch(()=>{}):au.pause();
