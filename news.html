@@ -36,12 +36,12 @@
 <script>
 const feeds={
   top:'https://feeds.bbci.co.uk/hindi/rss.xml',
-  india:'https://www.aajtak.in/rssfeeds/?id=home',
+  india:'https://www.thehindu.com/news/national/feeder/default.rss',
   tech:'https://www.news18.com/commonfeeds/v1/eng/rss/tech.xml',
   sports:'https://www.thehindu.com/sport/feeder/default.rss',
   biz:'https://www.thehindu.com/business/feeder/default.rss'
 };
-const labels={top:'BBC Hindi',india:'Aaj Tak Hindi',tech:'News18 Tech',sports:'The Hindu Sport',biz:'The Hindu Business'};
+const labels={top:'BBC Hindi',india:'The Hindu India',tech:'News18 Tech',sports:'The Hindu Sport',biz:'The Hindu Business'};
 const cache={};
 function getImg(it){
   if(it.thumbnail&&it.thumbnail.startsWith('http'))return it.thumbnail;
