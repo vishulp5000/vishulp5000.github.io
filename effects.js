@@ -50,3 +50,21 @@ vb.onclick = () => {
   speechSynthesis.speak(msg);
 };
 document.body.appendChild(vb);
+
+// 3. Register Offline Service Worker
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+
+// 4. Sci-Fi Click Sound (Web Audio API — zero MP3 files)
+let ac;
+document.addEventListener('click',e=>{
+  if(!e.target.closest('button,a,.card'))return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(680,ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(260,ac.currentTime+0.06);
+    g.gain.setValueAtTime(0.05,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.07);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.07);
+  }catch{}
+});
