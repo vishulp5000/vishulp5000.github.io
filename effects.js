@@ -89,36 +89,34 @@ document.body.append(vb);
 
 
 
-/* vishu-piano-bgm */
+
+/* vishu-synth-bgm */
 (()=>{
   const cur=(location.pathname.split('/').pop()||'index.html').toLowerCase();
   if(!['','index.html','game.html','cricket.html'].includes(cur))return;
   let ctx=null,started=false,step=0;
-  // Soft romantic piano arpeggio (C - G - Am - F)
-  const seq=[
-    261.6,329.6,392.0,523.3,392.0,329.6,
-    196.0,246.9,293.7,392.0,293.7,246.9,
-    220.0,261.6,329.6,440.0,329.6,261.6,
-    174.6,220.0,261.6,349.2,261.6,220.0
+  const bass=[110.0,87.3,130.8,98.0]; // A2 F2 C3 G2
+  const arps=[
+    [440,523.3,659.3,523.3],
+    [349.2,440,523.3,440],
+    [523.3,659.3,784.0,659.3],
+    [392.0,493.9,587.3,493.9]
   ];
-  function key(f,vol,dur){
-    const t=ctx.currentTime;
-    const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
-    o1.type='triangle';o1.frequency.value=f;
-    o2.type='sine';o2.frequency.value=f*2;
-    fl.type='lowpass';fl.frequency.setValueAtTime(1400,t);fl.frequency.exponentialRampToValueAtTime(280,t+dur);
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+0.025);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    const g2=ctx.createGain();g2.gain.value=0.18;
-    o1.connect(fl);o2.connect(g2);g2.connect(fl);fl.connect(g);g.connect(ctx.destination);
-    o1.start(t);o2.start(t);o1.stop(t+dur+.05);o2.stop(t+dur+.05);
-  }
   function tick(){
     if(!ctx||localStorage.getItem('vishu_sfx')==='0')return;
-    const f=seq[step%seq.length];
-    if(step%6===0)key(f*0.5,0.045,3.2);
-    key(f,0.032,2.1);
+    const t=ctx.currentTime,ci=Math.floor(step/8)%4,ai=step%4;
+    // Pulsing warm synthwave bass
+    const bo=ctx.createOscillator(),bf=ctx.createBiquadFilter(),bg=ctx.createGain();
+    bo.type='sawtooth';bo.frequency.value=bass[ci];
+    bf.type='lowpass';bf.frequency.setValueAtTime(420,t);bf.frequency.exponentialRampToValueAtTime(140,t+.22);
+    bg.gain.setValueAtTime(0.0001,t);bg.gain.exponentialRampToValueAtTime(0.036,t+.015);bg.gain.exponentialRampToValueAtTime(0.0001,t+.23);
+    bo.connect(bf);bf.connect(bg);bg.connect(ctx.destination);bo.start(t);bo.stop(t+.25);
+    // Shimmering neon arpeggio
+    const ao=ctx.createOscillator(),af=ctx.createBiquadFilter(),ag=ctx.createGain();
+    ao.type='triangle';ao.frequency.value=arps[ci][ai];
+    af.type='lowpass';af.frequency.value=1600;
+    ag.gain.setValueAtTime(0.0001,t);ag.gain.exponentialRampToValueAtTime(0.02,t+.01);ag.gain.exponentialRampToValueAtTime(0.0001,t+.24);
+    ao.connect(af);af.connect(ag);ag.connect(ctx.destination);ao.start(t);ao.stop(t+.26);
     step++;
   }
   function start(){
@@ -126,7 +124,7 @@ document.body.append(vb);
     try{
       ctx=new (window.AudioContext||window.webkitAudioContext)();
       if(ctx.state==='suspended')ctx.resume();
-      tick();setInterval(tick,520);
+      tick();setInterval(tick,260);
     }catch{}
   }
   document.addEventListener('pointerdown',start,{once:true});
