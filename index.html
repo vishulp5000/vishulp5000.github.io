@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VISHU ARC — Wear OS Watch Faces</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --card: #0b1220;
+      --accent: #00f0ff;
+      --accent2: #ff2a2a;
+      --text: #eaf4ff;
+      --muted: #8fa6c2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 28px 12px 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 36px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    /* Live Theme Switcher */
+    .themes {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 22px 0 30px;
+    }
+
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #24334a;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    /* Section Title */
+    h2 {
+      font-size: 16px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Watch Face Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #1a273d;
+      border-radius: 16px;
+      padding: 20px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .card.featured {
+      border-color: var(--accent);
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      margin: 6px 0 8px;
+      font-size: 20px;
+      letter-spacing: 1px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #121e33;
+      color: #cfe3f9;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer span { color: var(--accent); }
+
+    .watch-showcase {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 24px 0 32px;
+    }
+
+    .watch-frame {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      padding: 8px;
+      background: #0d1117;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .watch-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .aod-frame {
+      background: #000000;
+      border-color: var(--accent2);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--accent2) 35%, transparent);
+      flex-direction: column;
+    }
+
+    .aod-eyes {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .aod-time {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--accent);
+      margin-top: 22px;
+    }
+
+    .aod-sub {
+      font-size: 11px;
+      color: #b8c7d9;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    .aod-badge {
+      width: 78px !important;
+      height: auto !important;
+      border-radius: 4px !important;
+      border: 1px solid var(--accent);
+      margin-top: 18px;
+    }
+
+    .preview-label {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">WEAR OS • WFF 4</div>
+      <h1>VISHU ARC</h1>
+      <p class="subtitle">Custom AMOLED Watch Faces designed &amp; built for Samsung Galaxy Watch 4 Classic.</p>
+
+      <div class="themes">
+        <button class="theme-btn active" onclick="setTheme('#00f0ff', '#ff2a2a', this)">Cyan Core</button>
+        <button class="theme-btn" onclick="setTheme('#ffbb00', '#ff5500', this)">Gold Stark</button>
+        <button class="theme-btn" onclick="setTheme('#ff3344', '#ff8800', this)">Crimson</button>
+        <button class="theme-btn" onclick="setTheme('#33aaff', '#00ffcc', this)">Ice Stealth</button>
+      </div>
+    </header>
+
+    <div class="watch-showcase">
+      <div>
+        <div class="watch-frame">
+          <img src="images/vishu_arc.png" alt="VISHU ARC Watch Face">
+        </div>
+        <div class="preview-label">Active Display</div>
+      </div>
+      <div>
+        <div class="watch-frame aod-frame">
+          <img class="aod-eyes" src="images/aod_eyes.png" alt="AOD Eyes">
+          <div class="aod-time">07:10</div>
+          <div class="aod-sub">SAT, 26 DEC</div>
+          <img class="aod-badge" src="images/vishu_badge.png" alt="VISHU">
+        </div>
+        <div class="preview-label">Always-On Display</div>
+      </div>
+    </div>
+
+    <h2>My Collection</h2>
+    <section class="grid">
+      <article class="card featured">
+        <div class="tag">Flagship Edition</div>
+        <h3>VISHU ARC</h3>
+        <p>Dual counter-rotating Arc Reactor, blinking eyes, custom geometric pill badge, 4 suit themes &amp; 8-spoke dynamic AOD.</p>
+        <div class="chips">
+          <span class="chip">4 Themes</span>
+          <span class="chip">Live Battery Arc</span>
+          <span class="chip">Weather °C</span>
+          <span class="chip">Custom AOD</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="tag">Original Armor</div>
+        <h3>JARVIS MARK 85</h3>
+        <p>High-contrast AMOLED armor HUD with custom dual bitmap digits, live BPM, Steps, Battery &amp; Weather.</p>
+        <div class="chips">
+          <span class="chip">Bitmap Fonts</span>
+          <span class="chip">Heart Rate</span>
+          <span class="chip">Steps</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="tag">Ambient HUD</div>
+        <h3>JARVIS AURORA</h3>
+        <p>Northern lights sky dial with retro-LCD panels, wide squared tech clock and live rotating battery needle.</p>
+        <div class="chips">
+          <span class="chip">Aurora Sky</span>
+          <span class="chip">Battery Needle</span>
+          <span class="chip">Retro LCD</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="tag">Tactical Series</div>
+        <h3>JARVIS X1 LCD</h3>
+        <p>Pitch-black honeycomb tactical layout featuring bold hexagonal 7-segment bitmap digits and live goal arcs.</p>
+        <div class="chips">
+          <span class="chip">Hex LCD</span>
+          <span class="chip">AMOLED Black</span>
+          <span class="chip">Goal Arcs</span>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      Built by <span>Vishu</span> right from Android • Powered by GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    function setTheme(primary, secondary, btn) {
+      document.documentElement.style.setProperty('--accent', primary);
+      document.documentElement.style.setProperty('--accent2', secondary);
+
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
