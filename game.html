@@ -31,6 +31,8 @@
     <button class="gtab on" onclick="sw('g1',this)">⚡ Arc Reflex</button>
     <button class="gtab" onclick="sw('g2',this)">❌ Tic-Tac-Toe</button>
     <button class="gtab" onclick="sw('g3',this)">🃏 Memory Flip</button>
+    <button class="gtab" onclick="sw('g4',this)">🐍 Neon Snake</button>
+    <button class="gtab" onclick="sw('g5',this)">🔢 Guess 1-100</button>
   </div>
   <div id="g1" class="gbox">
     <div>Score: <b id="rs" style="color:#00e5ff">0</b> · Time: <b id="rt">30</b>s · Best: <b id="rb" style="color:#4ade80">0</b></div>
@@ -47,10 +49,28 @@
     <div class="mem" id="mgrid"></div>
     <button class="gbtn" onclick="initMem()">SHUFFLE</button><button class="hbtn" onclick="togH('h3')">❓ Help</button><div id="h3" class="hbox"><b>🃏 Memory Flip:</b> Cards par tap karke emojis dekho aur <b>same 2-2 pairs</b> dhundo. Kam se kam moves me saare 6 pairs match karke jeeto!</div>
   </div>
+  <div id="g4" class="gbox" style="display:none">
+    <div>Score: <b id="ss" style="color:#00e5ff">0</b> · Best: <b id="sb" style="color:#4ade80">0</b></div>
+    <canvas id="sc" width="240" height="240" style="background:#020617;border:1px solid rgba(0,229,255,.4);border-radius:12px;margin:10px auto;display:block"></canvas>
+    <div style="display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:8px 0">
+      <div></div><button class="gbtn" onclick="sDir(0,-1)">⬆</button><div></div>
+      <button class="gbtn" onclick="sDir(-1,0)">⬅</button><button class="gbtn" onclick="sDir(0,1)">⬇</button><button class="gbtn" onclick="sDir(1,0)">➡</button>
+    </div>
+    <button class="gbtn" onclick="startSnake()">PLAY SNAKE</button><button class="hbtn" onclick="togH('h4')">❓ Help</button>
+    <div id="h4" class="hbox"><b>🐍 Neon Snake:</b> Arrow buttons se cyan snake ko <b>red food</b> khilao aur apna snake bada karo. Deewar ya apni tail se mat takrana!</div>
+  </div>
+  <div id="g5" class="gbox" style="display:none">
+    <div id="gst" style="font-weight:800;color:#00e5ff;margin-bottom:8px">1 se 100 ke beech number guess karo!</div>
+    <input id="gin" type="number" min="1" max="100" placeholder="Enter 1–100" style="width:140px;padding:10px;border-radius:10px;border:1px solid #00e5ff;background:#020617;color:#fff;text-align:center;font-size:16px;font-weight:800">
+    <div style="margin-top:10px">
+      <button class="gbtn" onclick="chkG()">GUESS</button><button class="hbtn" onclick="initG()">Reset</button><button class="hbtn" onclick="togH('h5')">❓ Help</button>
+    </div>
+    <div id="h5" class="hbox"><b>🔢 Guess 1-100:</b> Computer ne 1–100 me ek secret number chhupaya hai. Number daalo — hint milega <b>Too High</b> ya <b>Too Low</b>. Kam attempts me jeeto!</div>
+  </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);const togH=id=>{const e=$(id);e.style.display=e.style.display==="block"?"none":"block"};
-function sw(id,b){['g1','g2','g3'].forEach(x=>$(x).style.display=x===id?'block':'none');document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function sw(id,b){['g1','g2','g3','g4','g5'].forEach(x=>$(x).style.display=x===id?'block':'none');document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 
 // 1. Arc Reflex
 let rs=0,rt=30,riv=null,rb=+localStorage.getItem('vishu_best')||0;$('rb').textContent=rb;
@@ -103,6 +123,34 @@ function flip(i){
   }
 }
 initMem();
+
+// 4. Neon Snake
+const sc=$('sc'),cx=sc.getContext('2d'),G=15,N=16;
+let sn,fd,dx,dy,siv,ss=0,sb=+localStorage.getItem('vishu_snake_best')||0;$('sb').textContent=sb;
+function sDir(nx,ny){if(nx===-dx&&ny===-dy)return;dx=nx;dy=ny}
+function putFd(){fd={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
+function startSnake(){
+  clearInterval(siv);sn=[{x:8,y:8},{x:7,y:8}];dx=1;dy=0;ss=0;$('ss').textContent=0;putFd();
+  siv=setInterval(()=>{
+    const h={x:sn[0].x+dx,y:sn[0].y+dy};
+    if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(p=>p.x===h.x&&p.y===h.y)){clearInterval(siv);if(ss>sb){sb=ss;localStorage.setItem('vishu_snake_best',sb);$('sb').textContent=sb}return}
+    sn.unshift(h);
+    if(h.x===fd.x&&h.y===fd.y){ss++;$('ss').textContent=ss;if(navigator.vibrate)navigator.vibrate(25);putFd()}else sn.pop();
+    cx.fillStyle='#020617';cx.fillRect(0,0,240,240);
+    cx.fillStyle='#ef4444';cx.fillRect(fd.x*G+2,fd.y*G+2,G-4,G-4);
+    sn.forEach((p,i)=>{cx.fillStyle=i?'#00b8d4':'#00e5ff';cx.fillRect(p.x*G+1,p.y*G+1,G-2,G-2)});
+  },150);
+}
+
+// 5. Guess 1-100
+let sec,att;
+function initG(){sec=1+Math.floor(Math.random()*100);att=0;$('gin').value='';$('gst').textContent='1 se 100 ke beech number guess karo!'}
+function chkG(){
+  const v=+$('gin').value;if(!v||v<1||v>100)return;att++;
+  if(v===sec)$('gst').textContent=`🎉 SAHI! ${sec} in ${att} tries!`;
+  else $('gst').textContent=v>sec?`📉 Too High! (${v}) · Try #${att}`:`📈 Too Low! (${v}) · Try #${att}`;
+}
+initG();
 </script>
 <script src="effects.js?v=5"></script>
 </body>
