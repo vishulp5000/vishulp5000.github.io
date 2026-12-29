@@ -54,17 +54,22 @@ function sw(id,b){['g1','g2','g3'].forEach(x=>$(x).style.display=x===id?'block':
 
 // 1. Arc Reflex
 let rs=0,rt=30,riv=null,rb=+localStorage.getItem('vishu_best')||0;$('rb').textContent=rb;
+let spv=null;
 function spawn(){
-  if(rt<=0)return;
+  if(rt<=0||$('arena').children.length>=5)return;
   const d=document.createElement('div'),bad=Math.random()<.28;
   d.className='dot';d.style.left=(12+Math.random()*76)+'%';d.style.top=(15+Math.random()*70)+'%';
   d.style.background=bad?'#ef4444':'#00e5ff';d.style.boxShadow=bad?'0 0 14px #ef4444':'0 0 14px #00e5ff';
-  d.onclick=()=>{rs=Math.max(0,rs+(bad?-2:1));$('rs').textContent=rs;if(navigator.vibrate)navigator.vibrate(bad?80:20);d.remove();spawn()};
-  $('arena').innerHTML='';$('arena').appendChild(d);
+  d.onclick=()=>{rs=Math.max(0,rs+(bad?-2:1));$('rs').textContent=rs;if(navigator.vibrate)navigator.vibrate(bad?80:20);d.remove()};
+  $('arena').appendChild(d);
+  setTimeout(()=>d.remove(),1800);
 }
 function startRef(){
-  clearInterval(riv);rs=0;rt=30;$('rs').textContent=0;$('rt').textContent=30;spawn();
-  riv=setInterval(()=>{if(--rt<=0){clearInterval(riv);$('arena').innerHTML='';if(rs>rb){rb=rs;localStorage.setItem('vishu_best',rb);$('rb').textContent=rb}}$('rt').textContent=rt},1000);
+  clearInterval(riv);clearInterval(spv);$('arena').innerHTML='';
+  rs=0;rt=30;$('rs').textContent=0;$('rt').textContent=30;
+  spawn();spawn();spawn();
+  spv=setInterval(spawn,700);
+  riv=setInterval(()=>{if(--rt<=0){clearInterval(riv);clearInterval(spv);$('arena').innerHTML='';if(rs>rb){rb=rs;localStorage.setItem('vishu_best',rb);$('rb').textContent=rb}}$('rt').textContent=rt},1000);
 }
 
 // 2. Tic-Tac-Toe
