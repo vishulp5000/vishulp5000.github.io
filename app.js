@@ -1,0 +1,171 @@
+const details = {
+      vishu: {
+        title: 'VISHU ARC',
+        desc: 'Signature Wear OS Watch Face built with WFF 4 for Galaxy Watch 4 Classic (450x450 AMOLED).',
+        specs: ['4 Live Suit Themes (Cyan, Gold, Crimson, Ice)', 'Counter-rotating dual Arc Reactor + eye blink', 'Custom Stark-Tech VISHU pill badge', '8-spoke dynamic battery AOD + Weather °C']
+      },
+      mark85: {
+        title: 'JARVIS MARK 85',
+        desc: 'Original Iron Man armor layout with crisp custom bitmap digits and live sensor readouts.',
+        specs: ['Dual white & crimson bitmap fonts', 'Live Heart Rate & Step Counter', 'Weather & dynamic battery percent']
+      },
+      aurora: {
+        title: 'JARVIS AURORA',
+        desc: 'Cool northern lights gradient dial with retro-LCD panels and analog battery needle.',
+        specs: ['Live rotating red battery needle', 'Backlit retro-LCD trapezoid panels', 'Wide squared tech digital clock']
+      },
+      lcd: {
+        title: 'JARVIS X1 LCD',
+        desc: 'Ultra-battery-friendly tactical pitch-black honeycomb HUD.',
+        specs: ['Custom hexagonal 7-segment bitmap digits', 'Live battery & step-goal curved arcs', 'True AMOLED black background']
+      }
+    };
+
+    function setTheme(primary, secondary, btn) {
+      document.documentElement.style.setProperty('--accent', primary);
+      document.documentElement.style.setProperty('--accent2', secondary);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function openModal(key) {
+      const d = details[key];
+      document.getElementById('mTitle').textContent = d.title;
+      document.getElementById('mDesc').textContent = d.desc;
+      document.getElementById('mSpecs').innerHTML = d.specs.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('modalBg').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBg').classList.remove('open');
+    }
+
+    function shareSite() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'VISHU ARC — Wear OS Watch Faces',
+          text: 'Check out my custom Wear OS watch faces built from my phone!',
+          url: window.location.href
+        });
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        alert('Website link copied!');
+      }
+    }
+
+    // Save selected theme permanently in browser
+    const _origSetTheme = setTheme;
+    setTheme = function(primary, secondary, btn) {
+      _origSetTheme(primary, secondary, btn);
+      localStorage.setItem('vishu_theme', JSON.stringify({ primary, secondary, label: btn.textContent }));
+    };
+
+    (function loadSavedTheme() {
+      const saved = localStorage.getItem('vishu_theme');
+      if (!saved) return;
+      try {
+        const { primary, secondary, label } = JSON.parse(saved);
+        const match = Array.from(document.querySelectorAll('.theme-btn')).find(b => b.textContent === label);
+        if (match) _origSetTheme(primary, secondary, match);
+      } catch {}
+    })();
+
+    // Filter cards live
+    function filterCards(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'block' : 'none';
+      });
+    }
+
+    // Live real-time watch preview clock
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+      const mons = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      const lt = document.getElementById('liveTime');
+      const ls = document.getElementById('liveSec');
+      const ld = document.getElementById('liveDate');
+      if (lt) lt.textContent = `${hh}:${mm}`;
+      if (ls) ls.textContent = `:${ss}:`;
+      if (ld) ld.textContent = `${days[now.getDay()]}, ${now.getDate()} ${mons[now.getMonth()]}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function searchCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = c.textContent.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    }
+
+    function submitRequest(e) {
+      e.preventDefault();
+      const name = document.getElementById('reqName').value.trim();
+      const idea = document.getElementById('reqIdea').value.trim();
+      const msg = document.getElementById('reqMsg').value.trim();
+      const status = document.getElementById('reqStatus');
+      const saved = JSON.parse(localStorage.getItem('vishu_requests') || '[]');
+      saved.push({ name, idea, msg, time: new Date().toLocaleString() });
+      localStorage.setItem('vishu_requests', JSON.stringify(saved));
+      status.style.display = 'block';
+      status.textContent = `Thanks ${name}! "${idea}" idea saved (${saved.length} total).`;
+      document.getElementById('reqForm').reset();
+    }
+
+    // Live Weather via Open-Meteo free API
+    async function fetchWeather() {
+      const sel = document.getElementById('citySelect');
+      const status = document.getElementById('weatherStatus');
+      const out = document.getElementById('liveWeather');
+      if (!sel || !out) return;
+      const [lat, lon] = sel.value.split(',');
+      status.textContent = 'Updating...';
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+        const data = await res.json();
+        const temp = Math.round(data.current_weather.temperature);
+        out.textContent = `${temp}°C LIVE`;
+        const at = document.getElementById('activeTemp');
+        if (at) at.textContent = `${temp}°C`;
+        status.textContent = `${temp}°C`;
+      } catch {
+        status.textContent = 'Offline';
+      }
+    }
+    fetchWeather();
+
+    // Render & Delete saved watch face requests
+    function renderRequests() {
+      const box = document.getElementById('savedList');
+      if (!box) return;
+      const saved = JSON.parse(localStorage.getItem('vishu_requests') || '[]');
+      box.innerHTML = saved.map((r, i) => `
+        <div class="saved-item">
+          <div>
+            <strong>${r.idea}</strong> — ${r.name}
+            <small>${r.msg || 'No extra notes'} • ${r.time}</small>
+          </div>
+          <button class="del-btn" onclick="deleteRequest(${i})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteRequest(idx) {
+      const saved = JSON.parse(localStorage.getItem('vishu_requests') || '[]');
+      saved.splice(idx, 1);
+      localStorage.setItem('vishu_requests', JSON.stringify(saved));
+      renderRequests();
+    }
+
+    const _origSubmit = submitRequest;
+    submitRequest = function(e) {
+      _origSubmit(e);
+      renderRequests();
+    };
+    renderRequests();
