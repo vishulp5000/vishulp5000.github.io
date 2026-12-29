@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Live News · VISHU ARC</title>
+<title>Hindi News · VISHU ARC</title>
 <link rel="stylesheet" href="style.css?v=10">
 <style>
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
@@ -11,6 +11,7 @@
 .tab.active{background:#00e5ff;color:#020617;box-shadow:0 0 14px rgba(0,229,255,.6)}
 .ncard{display:block;text-decoration:none;color:inherit;background:rgba(8,16,32,.88);border:1px solid rgba(0,229,255,.3);border-radius:16px;overflow:hidden;margin:14px 0}
 .ncard img{width:100%;height:190px;object-fit:cover;display:block;background:#020617}
+.nban{height:60px;background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(2,6,23,.95));display:flex;align-items:center;padding:0 14px;font-weight:900;color:#00e5ff;font-size:15px;letter-spacing:.5px}
 .nbody{padding:12px 14px}
 .ntitle{font-weight:800;font-size:15px;line-height:1.45;color:#f1f5f9}
 .nmeta{font-size:11px;color:#00e5ff;margin-top:6px;font-weight:700}
@@ -22,68 +23,36 @@
   <div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="about.html">About</a><a href="timer.html">Timer</a><a href="habits.html">Habits</a><a href="markets.html">Markets</a><a href="quiz.html">Quiz</a></div>
 </nav>
 <main class="container" style="padding-bottom:92px">
-  <h1>ताज़ा न्यूज़</h1>
+  <h1>ताज़ा हिंदी न्यूज़</h1>
   <div class="tabs">
-    <button class="tab active" onclick="loadTab('top',this)">टॉप न्यूज़</button>
-    <button class="tab" onclick="loadTab('india',this)">भारत</button>
-    <button class="tab" onclick="loadTab('tech',this)">टेक</button>
-    <button class="tab" onclick="loadTab('sports',this)">खेल</button>
-    <button class="tab" onclick="loadTab('biz',this)">बिज़नेस</button>
+    <button class="tab active" onclick="showTab('top',this)">टॉप न्यूज़</button>
+    <button class="tab" onclick="showTab('india',this)">भारत</button>
+    <button class="tab" onclick="showTab('tech',this)">टेक</button>
+    <button class="tab" onclick="showTab('sports',this)">खेल</button>
+    <button class="tab" onclick="showTab('biz',this)">बिज़नेस</button>
   </div>
-  <p id="nst" style="color:#94a3b8;font-size:12px">लोड हो रहा है...</p>
+  <p id="nst" style="color:#94a3b8;font-size:12px">Loading...</p>
   <div id="nlist"></div>
 </main>
 <script>
-const feeds={
-  top:'https://feeds.bbci.co.uk/hindi/rss.xml',
-  india:'https://www.bhaskar.com/rss-v1--category-1061.xml',
-  tech:'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=hi&gl=IN&ceid=IN:hi',
-  sports:'https://news.google.com/rss/headlines/section/topic/SPORTS?hl=hi&gl=IN&ceid=IN:hi',
-  biz:'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=hi&gl=IN&ceid=IN:hi'
-};
-const labels={top:'BBC Hindi',india:'Dainik Bhaskar Hindi',tech:'टेक (हिंदी)',sports:'खेल (हिंदी)',biz:'बिज़नेस (हिंदी)'};
-const cache={};
-function parseXml(xml){
-  const doc=new DOMParser().parseFromString(xml,'text/xml');
-  return [...doc.querySelectorAll('item')].slice(0,15).map(it=>{
-    const txt=t=>(it.querySelector(t)?.textContent||'').trim();
-    const desc=txt('description')+' '+txt('encoded');
-    let img=it.querySelector('thumbnail,content')?.getAttribute('url')||it.querySelector('enclosure')?.getAttribute('url')||'';
-    if(!img){const m=desc.match(/<img[^>]+src=["']([^"']+)["']/i);if(m)img=m[1]}
-    return {title:txt('title'),link:txt('link'),pubDate:txt('pubDate'),img};
-  }).filter(x=>x.title&&x.link);
-}
-let curTab="top";function render(items){
+const ban={top:'📰 टॉप न्यूज़',india:'🇮🇳 भारत न्यूज़',tech:'💻 टेक न्यूज़',sports:'🏏 खेल न्यूज़',biz:'📈 बिज़नेस न्यूज़'};
+let tabs={};
+function showTab(k,btn){
+  if(btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+  const items=tabs[k]||[];
+  if(!items.length){document.getElementById('nlist').innerHTML='<p style="color:#94a3b8">Is tab ki news next auto-update me aa jayegi.</p>';return}
   document.getElementById('nlist').innerHTML=items.map(it=>{
     const dt=it.pubDate?new Date(it.pubDate).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-    return `<a class="ncard" target="_blank" href="${it.link}">${it.img?`<img src="${it.img}" loading="lazy" onerror="this.style.display='none'">`:`<div style="height:64px;background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(2,6,23,.95));display:flex;align-items:center;padding:0 14px;font-weight:900;color:#00e5ff;font-size:15px;letter-spacing:1px">${({tech:"💻 टेक न्यूज़",sports:"🏏 खेल न्यूज़",biz:"📈 बिज़नेस न्यूज़",india:"🇮🇳 भारत न्यूज़",top:"📰 टॉप न्यूज़"})[curTab]||"📰 न्यूज़"}</div>`}<div class="nbody"><div class="ntitle">${it.title}</div><div class="nmeta">${dt} · पूरा पढ़ें ↗</div></div></a>`;
+    const media=it.img?`<img src="${it.img}" loading="lazy" onerror="this.style.display='none'">`:`<div class="nban">${ban[k]}</div>`;
+    return `<a class="ncard" target="_blank" href="${it.link}">${media}<div class="nbody"><div class="ntitle">${it.title}</div><div class="nmeta">${dt} · पूरा पढ़ें ↗</div></div></a>`;
   }).join('');
 }
-async function loadTab(k,btn){
-  if(btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-  const st=document.getElementById('nst'),box=document.getElementById('nlist');
-  curTab=k;if(cache[k]){st.textContent=labels[k]+' · Live';render(cache[k]);return}
-  st.textContent=labels[k]+' लोड हो रहा है...';box.innerHTML='';
-  try{
-    let xml='';
-    for(const px of ['https://proxy.cors.dev/','https://api.allorigins.win/raw?url=']){
-      try{
-        const u=px.includes('url=')?px+encodeURIComponent(feeds[k]):px+feeds[k];
-        const r=await fetch(u,{signal:AbortSignal.timeout(4500)});
-        if(r.ok){xml=await r.text();if(xml.includes('<item'))break}
-      }catch{}
-    }
-    const items=xml?parseXml(xml):JSON.parse(localStorage.getItem('vishu_nc_'+k)||'[]');
-    if(!items.length)throw new Error('Server busy — thodi der baad try karo');
-    cache[k]=items;
-    if(xml)localStorage.setItem('vishu_nc_'+k,JSON.stringify(items));
-    st.textContent=labels[k]+' · Updated '+new Date().toLocaleTimeString('hi-IN');
-    render(items);
-  }catch(e){
-    st.textContent=labels[k]+': '+e.message;
-  }
-}
-loadTab('top');
+fetch('news.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+  tabs=d.tabs||{};
+  const upd=d.updated?new Date(d.updated).toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'}):'';
+  document.getElementById('nst').textContent='Auto-updated: '+upd+' · Har ghante fresh news';
+  showTab('top');
+}).catch(()=>{document.getElementById('nst').textContent='news.json abhi GitHub Actions se ban rahi hai — 1 min baad refresh karo!'});
 </script>
 <script src="effects.js?v=4"></script>
 </body>
