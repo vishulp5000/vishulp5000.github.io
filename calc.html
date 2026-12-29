@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Fitness Calc — VISHU ARC</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00f0ff">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+<nav><a class="nav-brand" href="index.html">VISHU ARC</a><div class="nav-links"><a href="index.html">Home</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a class="active" href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="about.html">About</a></div></nav>
+<header><div class="badge">FITNESS TOOL</div><h1>BMI &amp; MACRO</h1><p class="subtitle">Calculate BMI, daily calories &amp; sync protein target.</p></header>
+<form class="req-form" onsubmit="calc(event)">
+<div class="row-3">
+<input id="wKg" type="number" step="0.1" placeholder="Weight (kg)" required>
+<input id="hCm" type="number" placeholder="Height (cm)" required>
+<input id="age" type="number" placeholder="Age" required>
+</div>
+<select id="act" style="padding:11px;border-radius:10px;border:1px solid #1e2f4a;background:#070d18;color:var(--text);font-size:14px;">
+<option value="1.375">Light Gym (1–3 days/wk)</option>
+<option value="1.55" selected>Moderate Gym (3–5 days/wk)</option>
+<option value="1.725">Heavy Training (6–7 days/wk)</option>
+</select>
+<select id="goal" style="padding:11px;border-radius:10px;border:1px solid #1e2f4a;background:#070d18;color:var(--text);font-size:14px;">
+<option value="0">Maintain Weight</option>
+<option value="-400">Fat Loss (Cut)</option>
+<option value="300">Muscle Gain (Bulk)</option>
+</select>
+<button type="submit" class="btn btn-primary" style="justify-content:center;">Calculate</button>
+</form>
+<section class="stats-grid" id="resBox" style="display:none;">
+<div class="stat-box"><b id="oBmi">--</b><span>BMI</span></div>
+<div class="stat-box"><b id="oCal">--</b><span>kcal/day</span></div>
+<div class="stat-box"><b id="oProt">--</b><span>Protein</span></div>
+</section>
+<button id="syncBtn" class="btn btn-outline" style="width:100%;justify-content:center;display:none;" onclick="syncProtein()">Save Goal to Protein Tracker</button>
+<div id="syncMsg" class="req-status" style="text-align:center;"></div>
+<footer>Built by <span>Vishu</span> • Powered by GitHub Pages</footer>
+</div>
+<script>
+const st=localStorage.getItem('vishu_theme');
+if(st){try{const t=JSON.parse(st);document.documentElement.style.setProperty('--accent',t.primary);document.documentElement.style.setProperty('--accent2',t.secondary);}catch{}}
+let lastProt=140;
+function calc(e){
+e.preventDefault();
+const w=+wKg.value,h=+hCm.value,a=+age.value,f=+act.value,g=+goal.value;
+const bmi=(w/((h/100)**2)).toFixed(1);
+const bmr=(10*w)+(6.25*h)-(5*a)+5;
+const tdee=Math.round(bmr*f+g);
+lastProt=Math.round(w*1.8);
+oBmi.textContent=bmi;oCal.textContent=tdee;oProt.textContent=lastProt+'g';
+resBox.style.display='grid';syncBtn.style.display='flex';syncMsg.style.display='none';
+}
+function syncProtein(){
+localStorage.setItem('vishu_pgoal',lastProt);
+syncMsg.style.display='block';
+syncMsg.textContent=`Saved! Protein Tracker goal set to ${lastProt}g.`;
+}
+</script>
+<script src="effects.js"></script>
+</body>
+</html>
