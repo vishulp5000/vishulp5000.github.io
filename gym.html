@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Tracker — VISHU ARC</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00f0ff">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a class="nav-brand" href="index.html">VISHU ARC</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a class="active" href="gym.html">Gym</a>
+        <a href="about.html">About</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="badge">LIVE WEB APP</div>
+      <h1>GYM TRACKER</h1>
+      <p class="subtitle">Track sets, reps, weight volume &amp; rest timer — saved on your phone.</p>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-box"><b id="gCount">0</b><span>Exercises</span></div>
+      <div class="stat-box"><b id="gSets">0</b><span>Total Sets</span></div>
+      <div class="stat-box"><b id="gVol">0</b><span>Volume (kg)</span></div>
+    </section>
+
+    <!-- Rest Timer -->
+    <div class="box">
+      <h3>Rest Timer</h3>
+      <div class="timer-display" id="timerDisplay">01:30</div>
+      <div class="timer-btns">
+        <button class="preset-btn" onclick="startTimer(60)">60s</button>
+        <button class="preset-btn" onclick="startTimer(90)">90s</button>
+        <button class="preset-btn" onclick="startTimer(120)">120s</button>
+        <button class="del-btn" onclick="stopTimer()">Stop</button>
+      </div>
+    </div>
+
+    <!-- Log Exercise Form -->
+    <form class="req-form" onsubmit="addExercise(event)">
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="fillEx('Bench Press')">Bench Press</button>
+        <button type="button" class="preset-btn" onclick="fillEx('Squats')">Squats</button>
+        <button type="button" class="preset-btn" onclick="fillEx('Deadlift')">Deadlift</button>
+        <button type="button" class="preset-btn" onclick="fillEx('Pull-ups')">Pull-ups</button>
+        <button type="button" class="preset-btn" onclick="fillEx('Shoulder Press')">Shoulder Press</button>
+      </div>
+      <input type="text" id="exName" placeholder="Exercise name" required>
+      <div class="row-3">
+        <input type="number" id="exSets" placeholder="Sets" min="1" required>
+        <input type="number" id="exReps" placeholder="Reps" min="1" required>
+        <input type="number" id="exWeight" placeholder="kg" min="0" step="0.5" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="justify-content:center;">+ Add Exercise</button>
+    </form>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px;">
+      <h2 style="margin:0;">Today's Workout</h2>
+      <button class="del-btn" onclick="resetWorkout()">Reset Day</button>
+    </div>
+    <div class="saved-list" id="workoutList"></div>
+
+    <footer>Built by <span>Vishu</span> • Saved locally on device</footer>
+  </div>
+
+  <script>
+    // Apply saved theme from main site
+    const savedTheme = localStorage.getItem('vishu_theme');
+    if (savedTheme) {
+      try {
+        const { primary, secondary } = JSON.parse(savedTheme);
+        document.documentElement.style.setProperty('--accent', primary);
+        document.documentElement.style.setProperty('--accent2', secondary);
+      } catch {}
+    }
+
+    // Rest Timer
+    let timerId = null;
+    let timeLeft = 90;
+
+    function fmt(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function startTimer(sec) {
+      stopTimer();
+      timeLeft = sec;
+      document.getElementById('timerDisplay').textContent = fmt(timeLeft);
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timerDisplay').textContent = fmt(Math.max(timeLeft, 0));
+        if (timeLeft <= 0) {
+          stopTimer();
+          document.getElementById('timerDisplay').textContent = 'GO!';
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    }
+
+    // Workout Log
+    function fillEx(name) {
+      document.getElementById('exName').value = name;
+    }
+
+    function getLogs() {
+      return JSON.parse(localStorage.getItem('vishu_gym_log') || '[]');
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem('vishu_gym_log', JSON.stringify(logs));
+    }
+
+    function addExercise(e) {
+      e.preventDefault();
+      const name = document.getElementById('exName').value.trim();
+      const sets = parseInt(document.getElementById('exSets').value, 10);
+      const reps = parseInt(document.getElementById('exReps').value, 10);
+      const weight = parseFloat(document.getElementById('exWeight').value);
+      const logs = getLogs();
+      logs.push({ name, sets, reps, weight, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      saveLogs(logs);
+      e.target.reset();
+      renderWorkout();
+    }
+
+    function deleteEx(idx) {
+      const logs = getLogs();
+      logs.splice(idx, 1);
+      saveLogs(logs);
+      renderWorkout();
+    }
+
+    function resetWorkout() {
+      if (confirm("Clear today's workout log?")) {
+        saveLogs([]);
+        renderWorkout();
+      }
+    }
+
+    function renderWorkout() {
+      const logs = getLogs();
+      let totalSets = 0, totalVol = 0;
+      logs.forEach(x => { totalSets += x.sets; totalVol += x.sets * x.reps * x.weight; });
+      document.getElementById('gCount').textContent = logs.length;
+      document.getElementById('gSets').textContent = totalSets;
+      document.getElementById('gVol').textContent = Math.round(totalVol);
+
+      const box = document.getElementById('workoutList');
+      if (!logs.length) {
+        box.innerHTML = '<div class="saved-item"><div>No exercises logged yet.<small>Tap a preset above to start!</small></div></div>';
+        return;
+      }
+      box.innerHTML = logs.map((x, i) => `
+        <div class="saved-item">
+          <div>
+            <strong>${x.name}</strong> — ${x.sets}×${x.reps} @ ${x.weight} kg
+            <small>Volume: ${Math.round(x.sets * x.reps * x.weight)} kg • ${x.time}</small>
+          </div>
+          <button class="del-btn" onclick="deleteEx(${i})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    renderWorkout();
+  </script>
+</body>
+</html>

@@ -6,86 +6,7 @@
   <title>About — VISHU ARC</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#00f0ff">
-  <style>
-    :root {
-      --bg: #05080f;
-      --card: #0b1220;
-      --accent: #00f0ff;
-      --accent2: #ff2a2a;
-      --text: #eaf4ff;
-      --muted: #8fa6c2;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      background-image:
-        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
-      background-size: 32px 32px;
-      color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
-      padding: 16px 16px 48px;
-    }
-    .container { max-width: 720px; margin: 0 auto; }
-    nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 4px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid #152238;
-    }
-    .nav-brand { font-weight: 800; letter-spacing: 2px; font-size: 14px; color: var(--accent); text-decoration: none; }
-    .nav-links { display: flex; gap: 16px; font-size: 13px; }
-    .nav-links a { color: var(--muted); text-decoration: none; }
-    .nav-links a.active, .nav-links a:hover { color: var(--accent); }
-
-    .hero { text-align: center; padding: 12px 8px 24px; }
-    h1 { font-size: 32px; letter-spacing: 3px; color: var(--accent); }
-    .sub { color: var(--muted); margin-top: 8px; font-size: 15px; }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin: 22px 0;
-    }
-    .stat {
-      background: var(--card);
-      border: 1px solid #1a273d;
-      border-radius: 14px;
-      padding: 16px 10px;
-      text-align: center;
-    }
-    .stat b { display: block; font-size: 24px; color: var(--accent); }
-    .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-
-    .box {
-      background: var(--card);
-      border: 1px solid #1a273d;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .box h2 { font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-    .box p, .box li { color: #cfe0f5; font-size: 14px; }
-    .box ul { padding-left: 18px; }
-    .box li { margin-bottom: 6px; }
-
-    .back-btn {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 11px 20px;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #041018;
-      font-weight: 700;
-      font-size: 14px;
-      text-decoration: none;
-    }
-    footer { text-align: center; margin-top: 36px; color: var(--muted); font-size: 13px; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="container">
@@ -93,23 +14,25 @@
       <a class="nav-brand" href="index.html">VISHU ARC</a>
       <div class="nav-links">
         <a href="index.html">Home</a>
+        <a href="gym.html">Gym</a>
         <a class="active" href="about.html">About</a>
       </div>
     </nav>
 
-    <section class="hero">
+    <header>
+      <div class="badge">DEVELOPER PROFILE</div>
       <h1>ABOUT VISHU</h1>
-      <p class="sub">Building custom Wear OS watch faces &amp; websites straight from an Android phone — zero laptop.</p>
-    </section>
+      <p class="subtitle">Building custom Wear OS watch faces &amp; live web apps straight from Android — zero laptop.</p>
+    </header>
 
-    <section class="stats">
-      <div class="stat"><b>4+</b><span>Watch Faces</span></div>
-      <div class="stat"><b>WFF 4</b><span>Wear OS</span></div>
-      <div class="stat"><b>100%</b><span>Mobile Built</span></div>
+    <section class="stats-grid">
+      <div class="stat-box"><b>4+</b><span>Watch Faces</span></div>
+      <div class="stat-box"><b>WFF 4</b><span>Wear OS</span></div>
+      <div class="stat-box"><b>100%</b><span>Mobile Built</span></div>
     </section>
 
     <div class="box">
-      <h2>My Tech Stack</h2>
+      <h3>My Tech Stack</h3>
       <ul>
         <li><strong>Termux + Python + Git</strong> — Coding &amp; automation on Android</li>
         <li><strong>GitHub Actions</strong> — Cloud APK builds for Galaxy Watch 4 Classic</li>
@@ -119,12 +42,14 @@
     </div>
 
     <div class="box">
-      <h2>Featured Creation</h2>
+      <h3>Featured Creation</h3>
       <p><strong>VISHU ARC</strong> — Dual counter-rotating Arc Reactor, blinking eyes, custom geometric pill badge, 4 live suit themes &amp; 8-spoke dynamic battery AOD.</p>
-      <a class="back-btn" href="index.html">← Back to Watch Faces</a>
+      <div style="margin-top:14px;">
+        <a class="btn btn-primary" href="index.html">← Watch Faces</a>
+      </div>
     </div>
 
-    <footer>Built by Vishu • Powered by GitHub Pages</footer>
+    <footer>Built by <span>Vishu</span> • Powered by GitHub Pages</footer>
   </div>
 
   <script>
