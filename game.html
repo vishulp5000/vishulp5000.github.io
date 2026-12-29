@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Arc Reflex — VISHU ARC</title>
+<link rel="stylesheet" href="style.css">
+<style>
+#arena{position:relative;width:100%;height:340px;background:#040810;border:2px solid var(--accent);border-radius:18px;overflow:hidden;margin:12px 0;touch-action:manipulation;box-shadow:0 0 22px rgba(0,240,255,.2)}
+.orb{position:absolute;width:54px;height:54px;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.orb.good{background:radial-gradient(circle,#fff 0%,var(--accent) 45%,#003344 100%);box-shadow:0 0 18px var(--accent);color:#001}
+.orb.bad{background:radial-gradient(circle,#ffaaaa 0%,#ff2233 55%,#440000 100%);box-shadow:0 0 16px #ff2233;color:#fff}
+</style>
+</head>
+<body>
+<div class="container">
+<nav><a class="nav-brand" href="index.html">VISHU ARC</a><div class="nav-links"><a href="index.html">Home</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="builder.html">Lab</a><a class="active" href="game.html">Game</a></div></nav>
+<header><div class="badge">ARCADE MINI GAME</div><h1>ARC REFLEX</h1><p class="subtitle">Tap cyan cores (+1) • Avoid red traps (-2)</p></header>
+<section class="stats-grid">
+<div class="stat-box"><b id="sc">0</b><span>Score</span></div>
+<div class="stat-box"><b id="tm">30</b><span>Time</span></div>
+<div class="stat-box"><b id="hi">0</b><span>Best</span></div>
+</section>
+<div id="arena"></div>
+<button class="btn btn-primary" style="width:100%;justify-content:center" id="sbtn" onclick="startGame()">Start Game</button>
+</div>
+<script>
+const st=localStorage.getItem('vishu_theme');
+if(st){try{const t=JSON.parse(st);document.documentElement.style.setProperty('--accent',t.primary);document.documentElement.style.setProperty('--accent2',t.secondary);}catch{}}
+let score=0,time=30,loop=null,spawn=null,best=+localStorage.getItem('vishu_best')||0;
+hi.textContent=best;
+function addOrb(){
+const el=document.createElement('div'),bad=Math.random()<0.25;
+el.className='orb '+(bad?'bad':'good');el.textContent=bad?'X':'ARC';
+el.style.left=(12+Math.random()*76)+'%';el.style.top=(14+Math.random()*72)+'%';
+el.onclick=()=>{score+=bad?-2:1;if(score<0)score=0;sc.textContent=score;el.remove();if(navigator.vibrate)navigator.vibrate(bad?60:20);};
+arena.appendChild(el);setTimeout(()=>el.remove(),bad?1200:1050);
+}
+function startGame(){
+stopAll();score=0;time=30;sc.textContent=0;tm.textContent=30;arena.innerHTML='';sbtn.textContent='Restart Game';
+loop=setInterval(()=>{time--;tm.textContent=time;if(time<=0){stopAll();if(score>best){best=score;localStorage.setItem('vishu_best',best);hi.textContent=best;}arena.innerHTML=`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--accent)">Game Over! Score: ${score}</div>`;}},1000);
+spawn=setInterval(addOrb,550);addOrb();
+}
+function stopAll(){clearInterval(loop);clearInterval(spawn);loop=spawn=null;}
+</script>
+</body>
+</html>
