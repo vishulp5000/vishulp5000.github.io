@@ -51,7 +51,7 @@ function show(){
   }
   $('prog').textContent=`Q ${i+1} / ${qs.length}`;
   const [q,opts]=qs[i];
-  $('box').innerHTML=`<div style="font-size:17px;font-weight:800;margin-bottom:10px">${q}</div>`+opts.map((o,k)=>`<button class="opt" onclick="pick(this,${k})">${o}</button>`).join('');
+  $('box').innerHTML=`<div style="font-size:17px;font-weight:800;margin-bottom:10px">${q}</div>`+opts.map((o,k)=>`<button class="opt" onclick="pick(this,${k})">${o.replace(/</g,"&lt;").replace(/>/g,"&gt;")}</button>`).join('');
 }
 function pick(b,k){
   if(locked)return;locked=true;
