@@ -472,6 +472,58 @@
       font-size: 11px;
       cursor: pointer;
     }
+
+    @keyframes spinArc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .active-reactor {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 56px;
+      height: 56px;
+      margin: -48px 0 0 -28px;
+      border-radius: 50%;
+      border: 2.5px dashed var(--accent);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 65%, transparent);
+      animation: spinArc 8s linear infinite;
+      pointer-events: none;
+    }
+
+    .active-clock-pill {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, 6px);
+      background: rgba(0, 0, 0, 0.92);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .active-clock-pill span { color: var(--accent2); }
+
+    .active-temp-pill {
+      position: absolute;
+      bottom: 30px;
+      right: 26px;
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid #2b3f5e;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -503,6 +555,10 @@
       <div>
         <div class="watch-frame">
           <img src="images/vishu_arc.png" alt="VISHU ARC Watch Face">
+          <img class="aod-eyes" src="images/aod_eyes.png" alt="Live Eyes">
+          <div class="active-reactor"></div>
+          <div class="active-clock-pill" id="activeClock">--:<span>--</span>:--</div>
+          <div class="active-temp-pill" id="activeTemp">--°C</div>
         </div>
         <div class="preview-label">Active Display</div>
       </div>
@@ -712,6 +768,8 @@
       if (lt) lt.textContent = `${hh}:${mm}`;
       if (ls) ls.textContent = `:${ss}:`;
       if (ld) ld.textContent = `${days[now.getDay()]}, ${now.getDate()} ${mons[now.getMonth()]}`;
+      const ac = document.getElementById('activeClock');
+      if (ac) ac.innerHTML = `${hh}:<span>${mm}</span>:${ss}`;
     }
     updateClock();
     setInterval(updateClock, 1000);
@@ -750,6 +808,8 @@
         const data = await res.json();
         const temp = Math.round(data.current_weather.temperature);
         out.textContent = `${temp}°C LIVE`;
+        const at = document.getElementById('activeTemp');
+        if (at) at.textContent = `${temp}°C`;
         status.textContent = `${temp}°C`;
       } catch {
         status.textContent = 'Offline';
