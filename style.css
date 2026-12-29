@@ -682,15 +682,22 @@ nav {
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
+
 /* Social Buttons */
-.soc-row { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:14px; }
-.soc-btn {
-  display:inline-flex; align-items:center; gap:7px; padding:10px 16px;
-  border-radius:999px; background:#0b1424; font-size:13px; font-weight:700;
-  text-decoration:none; border:1px solid #223554; color:#eaf4ff; transition:.18s;
+.soc-row {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  gap:16px; margin:20px 10px 8px 0; padding:0 8px;
 }
-.soc-btn:hover, .soc-btn:active { transform:translateY(-2px); }
-.soc-yt { border-color:#ff0033; color:#ff4d6d; }
-.soc-wa { border-color:#25d366; color:#4ade80; }
-.soc-ig { border-color:#e1306c; color:#f472b6; }
-.soc-fb { border-color:#1877f2; color:#60a5fa; }
+.soc-btn {
+  width:52px; height:52px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:#0b1424; text-decoration:none;
+  border:1.5px solid #223554; transition:transform .18s, box-shadow .18s;
+}
+.soc-btn svg { width:24px; height:24px; fill:currentColor; }
+.soc-btn:hover, .soc-btn:active { transform:translateY(-3px) scale(1.06); }
+.soc-yt { border-color:#ff0033; color:#ff2b4a; box-shadow:0 0 12px rgba(255,0,51,.3); }
+.soc-wa { border-color:#25d366; color:#25d366; box-shadow:0 0 12px rgba(37,211,102,.3); }
+.soc-ig { border-color:#e1306c; color:#f44384; box-shadow:0 0 12px rgba(225,48,108,.3); }
+.soc-fb { border-color:#1877f2; color:#3b82f6; box-shadow:0 0 12px rgba(24,119,242,.3); }
+body { padding-bottom: 84px; }
