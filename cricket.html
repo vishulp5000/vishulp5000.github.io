@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Cricket · VISHU ARC</title>
+<link rel="stylesheet" href="style.css?v=10">
+<style>
+.ccard{display:block;text-decoration:none;color:inherit;background:rgba(8,16,32,.9);border:1px solid rgba(0,229,255,.32);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.ccard.ind{border-color:#facc15;box-shadow:0 0 16px rgba(250,204,21,.28)}
+.cbadge{display:inline-block;font-size:10px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:99px;background:#ef4444;color:#fff;margin-bottom:6px}
+.ccard.ind .cbadge{background:#facc15;color:#020617}
+.ctitle{font-weight:800;font-size:15px;line-height:1.45;color:#f1f5f9}
+.cdesc{font-size:12px;color:#94a3b8;margin-top:4px}
+.clink{font-size:11px;color:#00e5ff;font-weight:800;margin-top:8px}
+.cbtn{padding:9px 16px;border-radius:10px;border:none;background:#00e5ff;color:#020617;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand">VISHU ARC</a>
+  <div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="timer.html">Timer</a><a href="habits.html">Habits</a><a href="markets.html">Markets</a><a href="quiz.html">Quiz</a><a href="music.html">Music</a><a href="cricket.html">Cricket</a><a href="about.html">About</a></div>
+</nav>
+<main class="container" style="padding-bottom:92px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <h1 style="margin:0">LIVE CRICKET</h1>
+    <button class="cbtn" onclick="loadC()">REFRESH</button>
+  </div>
+  <p id="cst" style="color:#94a3b8;font-size:12px">Loading live matches...</p>
+  <div id="clist"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+    <a class="cbtn" style="text-decoration:none;background:rgba(0,229,255,.15);color:#00e5ff;border:1px solid #00e5ff" target="_blank" href="https://www.espncricinfo.com/live-cricket-score">ESPNcricinfo Live ↗</a>
+    <a class="cbtn" style="text-decoration:none;background:rgba(0,229,255,.15);color:#00e5ff;border:1px solid #00e5ff" target="_blank" href="https://www.cricbuzz.com/cricket-match/live-scores">Cricbuzz Live ↗</a>
+  </div>
+</main>
+<script>
+async function loadC(){
+  const st=document.getElementById('cst'),box=document.getElementById('clist');
+  try{
+    const d=await fetch('cricket.json?v='+Date.now()).then(r=>r.json());
+    const ms=d.matches||[];
+    const upd=d.updated?new Date(d.updated).toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'}):'';
+    st.textContent=ms.length?`Auto-updated: ${upd} · ${ms.length} matches`:'No live matches right now.';
+    const sorted=[...ms].sort((a,b)=>(/india/i.test(b.title)?1:0)-(/india/i.test(a.title)?1:0));
+    box.innerHTML=sorted.map(m=>{
+      const ind=/india/i.test(m.title);
+      return `<a class="ccard ${ind?'ind':''}" target="_blank" href="${m.link||'https://www.espncricinfo.com/live-cricket-score'}"><span class="cbadge">${ind?'🇮🇳 INDIA':'LIVE / SCORE'}</span><div class="ctitle">${m.title}</div>${m.desc&&m.desc!==m.title?`<div class="cdesc">${m.desc}</div>`:''}<div class="clink">Full Scorecard ↗</div></a>`;
+    }).join('');
+  }catch{
+    st.textContent='cricket.json ban rahi hai — 1 min baad REFRESH dabao!';
+  }
+}
+loadC();
+</script>
+<script src="effects.js?v=6"></script>
+</body>
+</html>

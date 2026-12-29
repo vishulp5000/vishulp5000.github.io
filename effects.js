@@ -41,7 +41,7 @@ document.body.append(sb);
 
 const vb=document.createElement('button');
 vb.style.cssText=btnStyle+';right:16px';vb.textContent='VOICE';
-const routes={home:'index.html',news:'news.html',gym:'gym.html',protein:'protein.html',calc:'calc.html',builder:'builder.html',game:'game.html',about:'about.html',timer:'timer.html',focus:'timer.html',habit:'habits.html',market:'markets.html',crypto:'markets.html',quiz:'quiz.html',music:'music.html',song:'music.html'};
+const routes={home:'index.html',news:'news.html',gym:'gym.html',protein:'protein.html',calc:'calc.html',builder:'builder.html',game:'game.html',about:'about.html',timer:'timer.html',focus:'timer.html',habit:'habits.html',market:'markets.html',crypto:'markets.html',quiz:'quiz.html',music:'music.html',cricket:'cricket.html',score:'cricket.html',song:'music.html'};
 const themes={gold:'gold',cyan:'cyan',crimson:'crimson',red:'crimson',ice:'ice',stealth:'ice'};
 vb.onclick=()=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -77,7 +77,7 @@ document.body.append(vb);
   const st=document.createElement('style');st.id='meq-css';
   st.textContent='.meq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-right:5px;vertical-align:middle}.meq i{display:block;width:2.5px;background:currentColor;border-radius:2px;animation:meqB .65s ease-in-out infinite alternate}.meq i:nth-child(2){animation-delay:.2s}.meq i:nth-child(3){animation-delay:.4s}@keyframes meqB{from{height:3px}to{height:12px}}';
   document.head.appendChild(st);
-  const ic={'index.html':'🏠','news.html':'📰','gym.html':'🏋️','protein.html':'🥤','calc.html':'🧮','builder.html':'🛠️','game.html':'🎮','timer.html':'⏱️','habits.html':'✅','markets.html':'📈','quiz.html':'🧠','about.html':'👤'};
+  const ic={'index.html':'🏠','news.html':'📰','gym.html':'🏋️','protein.html':'🥤','calc.html':'🧮','builder.html':'🛠️','game.html':'🎮','timer.html':'⏱️','habits.html':'✅','markets.html':'📈','quiz.html':'🧠','cricket.html':'🏏','about.html':'👤'};
   document.querySelectorAll('nav a, .nav-links a').forEach(a=>{
     const h=(a.getAttribute('href')||'').toLowerCase(),t=a.textContent.trim();
     if(a.classList.contains('nav-brand'))return;
