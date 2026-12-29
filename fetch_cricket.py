@@ -14,9 +14,8 @@ for it in root.findall(".//item"):
   t = (it.findtext("title") or "").strip()
   l = (it.findtext("link") or "").strip()
   d = (it.findtext("description") or "").strip()
-  if t: raw.append({"title": t, "status": d if d != t else "", "link": l, "scores": [], "potm": "", "topBat": "", "topBowl": "", "batting": [], "type": "LIVE"})
+  if t: raw.append({"title": t, "status": d if d != t else "", "link": l, "scores": [], "potm": "", "topBat": "", "topBowl": "", "batting": [], "type": "LIVE" if "*" in t else "SCORE"})
 
-big = [m for m in raw if prio(m["title"]) < 2]
-ms = sorted(big if big else raw, key=lambda m: prio(m["title"]))[:12]
+ms = sorted(raw, key=lambda m: (0 if "*" in m["title"] else 1, prio(m["title"])))[:20]
 json.dump({"updated": datetime.now(timezone.utc).isoformat(), "source": "rss", "matches": ms}, open("cricket.json", "w", encoding="utf-8"), ensure_ascii=False)
-print("Saved clean cricket.json:", len(ms), "matches")
+print("Saved cricket.json:", len(ms), "matches")
