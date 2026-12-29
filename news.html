@@ -69,7 +69,7 @@ async function loadTab(k,btn){
     for(const px of ['https://proxy.cors.dev/','https://api.allorigins.win/raw?url=']){
       try{
         const u=px.includes('url=')?px+encodeURIComponent(feeds[k]):px+feeds[k];
-        const r=await fetch(u);
+        const r=await fetch(u,{signal:AbortSignal.timeout(4500)});
         if(r.ok){xml=await r.text();if(xml.includes('<item'))break}
       }catch{}
     }
