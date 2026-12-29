@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VISHU ARC — Wear OS Watch Faces</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00f0ff">
   <style>
     :root {
       --bg: #05080f;
@@ -393,6 +395,37 @@
       outline: none;
     }
     .search-box:focus { border-color: var(--accent); }
+
+    .req-form {
+      background: var(--card);
+      border: 1px solid #1a273d;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .req-form input, .req-form textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #1e2f4a;
+      background: #070d18;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .req-form input:focus, .req-form textarea:focus {
+      border-color: var(--accent);
+    }
+    .req-status {
+      font-size: 13px;
+      color: #00ff88;
+      display: none;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
@@ -493,6 +526,15 @@
         </div>
       </article>
     </section>
+
+    <h2 id="request">Request a Watch Face</h2>
+    <form class="req-form" id="reqForm" onsubmit="submitRequest(event)">
+      <input type="text" id="reqName" placeholder="Your Name" required>
+      <input type="text" id="reqIdea" placeholder="Watch Face Idea (e.g. Batman, Spider-Man)" required>
+      <textarea id="reqMsg" rows="3" placeholder="Colors or features you want..."></textarea>
+      <button type="submit" class="btn btn-primary" style="justify-content:center;">Send Idea</button>
+      <div class="req-status" id="reqStatus"></div>
+    </form>
 
     <h2 id="connect">Connect &amp; Share</h2>
     <div class="actions">
@@ -620,6 +662,20 @@
       document.querySelectorAll('.card').forEach(c => {
         c.style.display = c.textContent.toLowerCase().includes(q) ? 'block' : 'none';
       });
+    }
+
+    function submitRequest(e) {
+      e.preventDefault();
+      const name = document.getElementById('reqName').value.trim();
+      const idea = document.getElementById('reqIdea').value.trim();
+      const msg = document.getElementById('reqMsg').value.trim();
+      const status = document.getElementById('reqStatus');
+      const saved = JSON.parse(localStorage.getItem('vishu_requests') || '[]');
+      saved.push({ name, idea, msg, time: new Date().toLocaleString() });
+      localStorage.setItem('vishu_requests', JSON.stringify(saved));
+      status.style.display = 'block';
+      status.textContent = `Thanks ${name}! "${idea}" idea saved (${saved.length} total).`;
+      document.getElementById('reqForm').reset();
     }
   </script>
 </body>
