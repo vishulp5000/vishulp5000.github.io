@@ -36,12 +36,12 @@
 <script>
 const feeds={
   top:'https://feeds.bbci.co.uk/hindi/rss.xml',
-  india:'https://www.thehindu.com/news/national/feeder/default.rss',
-  tech:'https://www.news18.com/commonfeeds/v1/eng/rss/tech.xml',
-  sports:'https://www.thehindu.com/sport/feeder/default.rss',
-  biz:'https://www.thehindu.com/business/feeder/default.rss'
+  india:'https://feeds.bbci.co.uk/news/world/asia/india/rss.xml',
+  tech:'https://feeds.bbci.co.uk/news/technology/rss.xml',
+  sports:'https://feeds.bbci.co.uk/sport/rss.xml',
+  biz:'https://feeds.bbci.co.uk/news/business/rss.xml'
 };
-const labels={top:'BBC Hindi',india:'The Hindu India',tech:'News18 Tech',sports:'The Hindu Sport',biz:'The Hindu Business'};
+const labels={top:'BBC Hindi',india:'BBC India',tech:'BBC Tech',sports:'BBC Sport',biz:'BBC Business'};
 const cache={};
 function getImg(it){
   if(it.thumbnail&&it.thumbnail.startsWith('http'))return it.thumbnail;
@@ -64,12 +64,12 @@ async function loadTab(k,btn){
   try{
     const url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feeds[k]);
     const j=await fetch(url).then(r=>r.json());
-    if(!j.items||!j.items.length)throw 0;
+    if(!j.items||!j.items.length)throw new Error(j.message||'Empty feed');
     cache[k]=j.items;
     st.textContent=labels[k]+' · Updated '+new Date().toLocaleTimeString('hi-IN');
     render(j.items);
-  }catch{
-    st.textContent=labels[k]+' abhi busy hai — thodi der baad dubara tap karo.';
+  }catch(e){
+    st.textContent=labels[k]+': '+(e.message||'Error');
   }
 }
 loadTab('top');
