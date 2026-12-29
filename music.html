@@ -110,6 +110,7 @@ document.getElementById('fi').onchange=e=>{
 function render(){
   document.getElementById('plist').innerHTML=list.map((t,i)=>`<div class="trk ${i===idx?'now':''}" onclick="playAt(${i})"><span>${i===idx?'🔊 ':'🎵 '}${t.name}</span><span>${i+1}</span></div>`).join('');
 }
+playTag('hindi');
 </script>
 <script src="effects.js?v=5"></script>
 </body>
