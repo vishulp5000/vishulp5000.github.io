@@ -108,7 +108,8 @@
   <div id="g10" class="gbox" style="display:none">
     <div id="coin" style="font-size:58px;margin:10px 0">🪙</div>
     <div id="cfst" style="font-weight:800;color:#00e5ff;margin-bottom:10px">Heads ya Tails?</div>
-    <button class="gbtn" onclick="flipC('HEADS')">HEADS</button> <button class="gbtn" onclick="flipC('TAILS')">TAILS</button><button class="hbtn" onclick="togH('h10')">❓ Help</button>
+    <button class="gbtn" onclick="flipC('HEADS')">HEADS</button> <button class="gbtn" onclick="flipC('TAILS')">TAILS</button><button class="hbtn" onclick="rstC()">Reset</button><button class="hbtn" onclick="togH('h10')">❓ Help</button>
+    <div style="margin-top:8px">Wins: <b id="cw" style="color:#4ade80">0</b> · Loss: <b id="cl" style="color:#f87171">0</b></div>
     <div id="h10" class="hbox"><b>🪙 Coin Flip:</b> Apna call choose karo—50/50 luck vs JARVIS!</div>
   </div>
 </main>
@@ -225,7 +226,7 @@ function initMines(){bombs=new Set();while(bombs.size<2)bombs.add(Math.floor(Mat
 function tapM(b,i){if(mOver||b.disabled)return;b.disabled=true;if(bombs.has(i)){b.textContent='💥';b.style.background='#7f1d1d';mOver=true;$('mnst').textContent='BOOM! Game Over!'}else{b.textContent='💎';b.style.background='rgba(0,229,255,.2)';mSafe++;$('mnst').textContent=mSafe===7?'🏆 YOU CLEARED ALL 7!':`Safe: ${mSafe} / 7`}}
 initMines();
 // 10. Coin Flip
-function flipC(p){const res=Math.random()<.5?'HEADS':'TAILS';$('coin').textContent=res==='HEADS'?'👑':'⚡';$('cfst').textContent=p===res?`🎉 ${res}! YOU WIN!`:`🤖 ${res}! Better luck next time!`}
+let cw=0,cl=0;function rstC(){cw=0;cl=0;$('cw').textContent=0;$('cl').textContent=0;$('coin').textContent='🪙';$('cfst').textContent='Heads ya Tails?'}function flipC(p){const res=Math.random()<.5?'HEADS':'TAILS';$('coin').textContent=res==='HEADS'?'👑':'⚡';if(p===res){cw++;$('cw').textContent=cw;$('cfst').textContent=`🎉 ${res}! YOU WIN!`}else{cl++;$('cl').textContent=cl;$('cfst').textContent=`🤖 ${res}! Better luck next time!`}}
 </script>
 <script src="effects.js?v=10"></script>
 </body>
