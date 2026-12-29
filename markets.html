@@ -36,24 +36,29 @@
   </div>
 </main>
 <script>
-let usdInr=0;
-const labels={bitcoin:'BTC · Bitcoin',ethereum:'ETH · Ethereum',solana:'SOL · Solana',dogecoin:'DOGE · Dogecoin'};
-const conv=()=>{const v=+document.getElementById('usdIn').value||0;document.getElementById('fxOut').textContent=usdInr?`₹ ${(v*usdInr).toLocaleString('en-IN',{maximumFractionDigits:2})}`:'₹ —'};
+let usdInr=84.5;
+const names={BTCUSDT:'BTC · Bitcoin',ETHUSDT:'ETH · Ethereum',SOLUSDT:'SOL · Solana',DOGEUSDT:'DOGE · Dogecoin'};
+const conv=()=>{const v=+document.getElementById('usdIn').value||0;document.getElementById('fxOut').textContent=`₹ ${(v*usdInr).toLocaleString('en-IN',{maximumFractionDigits:2})}`};
 async function loadAll(){
   const st=document.getElementById('status');st.textContent='Fetching live prices...';
   try{
-    const [cr,fx]=await Promise.all([
-      fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,dogecoin&vs_currencies=inr,usd&include_24hr_change=true').then(r=>r.json()),
-      fetch('https://api.frankfurter.app/latest?from=USD&to=INR,EUR,GBP').then(r=>r.json())
-    ]);
-    document.getElementById('crypto').innerHTML=Object.keys(labels).map(k=>{
-      const d=cr[k],chg=d.inr_24h_change||0,cls=chg>=0?'up':'dn';
-      return `<div class="mcard"><div><div class="mname">${labels[k]}</div><div style="color:#94a3b8;font-size:12px">$${d.usd.toLocaleString()}</div></div><div><div class="mprice">₹${Math.round(d.inr).toLocaleString('en-IN')}</div><div class="${cls}" style="text-align:right">${chg>=0?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%</div></div></div>`;
+    const fx=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());
+    if(fx&&fx.rates&&fx.rates.INR){
+      usdInr=fx.rates.INR;conv();
+      document.getElementById('fxRow').textContent=`1 USD = ₹${usdInr.toFixed(2)} · 1 EUR = ₹${(usdInr/fx.rates.EUR).toFixed(2)} · 1 GBP = ₹${(usdInr/fx.rates.GBP).toFixed(2)}`;
+    }
+  }catch{}
+  try{
+    const syms=encodeURIComponent('["BTCUSDT","ETHUSDT","SOLUSDT","DOGEUSDT"]');
+    const arr=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols='+syms).then(r=>r.json());
+    document.getElementById('crypto').innerHTML=arr.map(d=>{
+      const usd=+d.lastPrice,inr=usd*usdInr,chg=+d.priceChangePercent;
+      return `<div class="mcard"><div><div class="mname">${names[d.symbol]||d.symbol}</div><div style="color:#94a3b8;font-size:12px">$${usd.toLocaleString('en-US',{maximumFractionDigits:usd<1?4:2})}</div></div><div><div class="mprice">₹${inr.toLocaleString('en-IN',{maximumFractionDigits:inr<100?2:0})}</div><div class="${chg>=0?'up':'dn'}" style="text-align:right">${chg>=0?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%</div></div></div>`;
     }).join('');
-    usdInr=fx.rates.INR;conv();
-    document.getElementById('fxRow').textContent=`1 USD = ₹${usdInr.toFixed(2)} · 1 EUR = ₹${(usdInr/fx.rates.EUR).toFixed(2)} · 1 GBP = ₹${(usdInr/fx.rates.GBP).toFixed(2)}`;
-    st.textContent='Updated: '+new Date().toLocaleTimeString();
-  }catch(e){st.textContent='API limit ya network issue — thodi der baad REFRESH dabao.'}
+    st.textContent='Live · Updated '+new Date().toLocaleTimeString();
+  }catch(e){
+    st.textContent='Crypto API blocked — USD→INR converter ready!';
+  }
 }
 loadAll();
 </script>
