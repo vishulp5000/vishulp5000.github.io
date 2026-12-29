@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hindi News · VISHU ARC</title>
+<title>Live News · VISHU ARC</title>
 <link rel="stylesheet" href="style.css?v=10">
 <style>
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
@@ -22,25 +22,27 @@
   <div class="nav-links"><a href="index.html">Home</a><a href="news.html">News</a><a href="gym.html">Gym</a><a href="protein.html">Protein</a><a href="calc.html">Calc</a><a href="builder.html">Lab</a><a href="game.html">Game</a><a href="about.html">About</a><a href="timer.html">Timer</a><a href="habits.html">Habits</a><a href="markets.html">Markets</a><a href="quiz.html">Quiz</a></div>
 </nav>
 <main class="container" style="padding-bottom:92px">
-  <h1>ताज़ा हिंदी न्यूज़</h1>
+  <h1>ताज़ा न्यूज़</h1>
   <div class="tabs">
-    <button class="tab active" onclick="showTab('top',this)">टॉप न्यूज़</button>
-    <button class="tab" onclick="showTab('india',this)">भारत</button>
-    <button class="tab" onclick="showTab('tech',this)">टेक</button>
-    <button class="tab" onclick="showTab('sports',this)">खेल</button>
-    <button class="tab" onclick="showTab('biz',this)">बिज़नेस</button>
+    <button class="tab active" onclick="loadTab('top',this)">टॉप न्यूज़</button>
+    <button class="tab" onclick="loadTab('india',this)">भारत</button>
+    <button class="tab" onclick="loadTab('tech',this)">टेक</button>
+    <button class="tab" onclick="loadTab('sports',this)">खेल</button>
+    <button class="tab" onclick="loadTab('biz',this)">बिज़नेस</button>
   </div>
-  <p id="nst" style="color:#94a3b8;font-size:12px">ताज़ा खबरें लोड हो रही हैं...</p>
+  <p id="nst" style="color:#94a3b8;font-size:12px">लोड हो रहा है...</p>
   <div id="nlist"></div>
 </main>
 <script>
-const kw={
-  india:['भारत','देश','मोदी','सरकार','संसद','दिल्ली','यूपी','उत्तर','राज्य','कोर्ट','पुलिस','चुनाव','बीजेपी','कांग्रेस','रेलवे'],
-  tech:['टेक','फोन','मोबाइल','ऐप','इंटरनेट','एआई','AI','गूगल','सैमसंग','एप्पल','साइबर','अंतरिक्ष','रॉकेट','इसरो','कंप्यूटर','चिप','रोबोट'],
-  sports:['क्रिकेट','खेल','मैच','आईपीएल','IPL','टीम','विराट','रोहित','गेंद','विकेट','फुटबॉल','हॉकी','ओलंपिक','खिलाड़ी','जीत','फाइनल'],
-  biz:['बिज़नेस','बाज़ार','शेयर','रुपये','डॉलर','बैंक','सोना','चांदी','टैक्स','बजट','कंपनी','महंगाई','निवेश','पेट्रोल','व्यापार','अर्थव्यवस्था']
+const feeds={
+  top:'https://feeds.bbci.co.uk/hindi/rss.xml',
+  india:'https://www.aajtak.in/rssfeeds/?id=home',
+  tech:'https://www.news18.com/commonfeeds/v1/eng/rss/tech.xml',
+  sports:'https://www.thehindu.com/sport/feeder/default.rss',
+  biz:'https://www.thehindu.com/business/feeder/default.rss'
 };
-let all=[];
+const labels={top:'BBC Hindi',india:'Aaj Tak Hindi',tech:'News18 Tech',sports:'The Hindu Sport',biz:'The Hindu Business'};
+const cache={};
 function getImg(it){
   if(it.thumbnail&&it.thumbnail.startsWith('http'))return it.thumbnail;
   if(it.enclosure&&it.enclosure.link&&it.enclosure.link.startsWith('http'))return it.enclosure.link;
@@ -48,35 +50,29 @@ function getImg(it){
   return m?m[1]:'';
 }
 function render(items){
-  document.getElementById('nlist').innerHTML=items.map(it=>{
+  document.getElementById('nlist').innerHTML=items.slice(0,15).map(it=>{
     const img=getImg(it);
     const dt=it.pubDate?new Date(it.pubDate.replace(' ','T')).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     return `<a class="ncard" target="_blank" href="${it.link}">${img?`<img src="${img}" loading="lazy" onerror="this.style.display='none'">`:''}<div class="nbody"><div class="ntitle">${it.title}</div><div class="nmeta">${dt} · पूरा पढ़ें ↗</div></div></a>`;
   }).join('');
 }
-function showTab(k,btn){
+async function loadTab(k,btn){
   if(btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-  if(!all.length)return;
-  if(k==='top'){render(all.slice(0,20));return}
-  const hit=all.filter(it=>kw[k].some(w=>(it.title+' '+(it.description||'')).includes(w)));
-  const rest=all.filter(it=>!hit.includes(it));
-  render(hit.concat(rest).slice(0,15));
-  document.getElementById('nst').textContent=hit.length?`इस विषय की ${hit.length} प्रमुख खबरें (ऊपर) + ताज़ा न्यूज़`:'इस विषय की खबरें ऊपर हैं — बाकी ताज़ा न्यूज़ नीचे';
-}
-async function init(){
-  const st=document.getElementById('nst');
+  const st=document.getElementById('nst'),box=document.getElementById('nlist');
+  if(cache[k]){st.textContent=labels[k]+' · Live';render(cache[k]);return}
+  st.textContent=labels[k]+' लोड हो रहा है...';box.innerHTML='';
   try{
-    const url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://feeds.bbci.co.uk/hindi/rss.xml');
+    const url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feeds[k]);
     const j=await fetch(url).then(r=>r.json());
     if(!j.items||!j.items.length)throw 0;
-    all=j.items;
-    st.textContent='लाइव BBC हिंदी अपडेट: '+new Date().toLocaleTimeString('hi-IN');
-    showTab('top');
+    cache[k]=j.items;
+    st.textContent=labels[k]+' · Updated '+new Date().toLocaleTimeString('hi-IN');
+    render(j.items);
   }catch{
-    st.textContent='नेटवर्क समस्या — कृपया पेज रिफ्रेश करें।';
+    st.textContent=labels[k]+' abhi busy hai — thodi der baad dubara tap karo.';
   }
 }
-init();
+loadTab('top');
 </script>
 <script src="effects.js?v=4"></script>
 </body>
