@@ -53,16 +53,16 @@ function parseXml(xml){
     return {title:txt('title'),link:txt('link'),pubDate:txt('pubDate'),img};
   }).filter(x=>x.title&&x.link);
 }
-function render(items){
+let curTab="top";function render(items){
   document.getElementById('nlist').innerHTML=items.map(it=>{
     const dt=it.pubDate?new Date(it.pubDate).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-    return `<a class="ncard" target="_blank" href="${it.link}">${it.img?`<img src="${it.img}" loading="lazy" onerror="this.style.display='none'">`:''}<div class="nbody"><div class="ntitle">${it.title}</div><div class="nmeta">${dt} · पूरा पढ़ें ↗</div></div></a>`;
+    return `<a class="ncard" target="_blank" href="${it.link}">${it.img?`<img src="${it.img}" loading="lazy" onerror="this.style.display='none'">`:`<div style="height:64px;background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(2,6,23,.95));display:flex;align-items:center;padding:0 14px;font-weight:900;color:#00e5ff;font-size:15px;letter-spacing:1px">${({tech:"💻 टेक न्यूज़",sports:"🏏 खेल न्यूज़",biz:"📈 बिज़नेस न्यूज़",india:"🇮🇳 भारत न्यूज़",top:"📰 टॉप न्यूज़"})[curTab]||"📰 न्यूज़"}</div>`}<div class="nbody"><div class="ntitle">${it.title}</div><div class="nmeta">${dt} · पूरा पढ़ें ↗</div></div></a>`;
   }).join('');
 }
 async function loadTab(k,btn){
   if(btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
   const st=document.getElementById('nst'),box=document.getElementById('nlist');
-  if(cache[k]){st.textContent=labels[k]+' · Live';render(cache[k]);return}
+  curTab=k;if(cache[k]){st.textContent=labels[k]+' · Live';render(cache[k]);return}
   st.textContent=labels[k]+' लोड हो रहा है...';box.innerHTML='';
   try{
     const xml=await fetch('https://proxy.cors.dev/'+feeds[k]).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()});
