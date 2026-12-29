@@ -13,7 +13,11 @@
 .dn{color:#f87171;font-size:12px;font-weight:800}
 .mbtn{padding:9px 16px;border-radius:10px;border:1px solid #00e5ff;background:#00e5ff;color:#020617;font-weight:900;cursor:pointer}
 .fx-box{background:rgba(8,16,32,.85);border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:16px;margin:14px 0}
-.fx-box input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(0,229,255,.35);background:#020617;color:#fff;font-size:16px;font-weight:700;margin:8px 0;box-sizing:border-box}
+.fx-box input,.fx-box select{padding:10px;border-radius:10px;border:1px solid rgba(0,229,255,.35);background:#020617;color:#fff;font-size:15px;font-weight:700;box-sizing:border-box}
+.fx-box input{width:100%;margin:8px 0}
+.sel-row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.sel-row select{flex:1}
+.swap{padding:10px 14px;border-radius:10px;border:1px solid #00e5ff;background:rgba(0,229,255,.15);color:#00e5ff;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -29,26 +33,41 @@
   <p id="status" style="color:#94a3b8;font-size:12px">Loading live rates...</p>
   <div id="crypto"></div>
   <div class="fx-box">
-    <div style="font-weight:800;font-family:'Orbitron',sans-serif;font-size:13px;color:#00e5ff">USD → INR CONVERTER</div>
-    <input id="usdIn" type="number" value="10" oninput="conv()" placeholder="Enter USD amount">
-    <div id="fxOut" style="font-size:20px;font-weight:900">₹ —</div>
+    <div style="font-weight:800;font-family:'Orbitron',sans-serif;font-size:13px;color:#00e5ff">CURRENCY CONVERTER</div>
+    <div class="sel-row">
+      <select id="fromC" onchange="conv()"></select>
+      <button class="swap" onclick="swapC()">⇄</button>
+      <select id="toC" onchange="conv()"></select>
+    </div>
+    <input id="amtIn" type="number" value="100" oninput="conv()" placeholder="Enter amount">
+    <div id="fxOut" style="font-size:20px;font-weight:900;color:#00e5ff">—</div>
     <div id="fxRow" style="color:#94a3b8;font-size:12px;margin-top:6px"></div>
   </div>
 </main>
 <script>
-let usdInr=84.5;
+const units=['USD','INR','EUR','GBP','AED','SAR','JPY','CAD','AUD','SGD'];
+let rates={USD:1,INR:84.5,EUR:.92,GBP:.79};
 const names={BTCUSDT:'BTC · Bitcoin',ETHUSDT:'ETH · Ethereum',SOLUSDT:'SOL · Solana',DOGEUSDT:'DOGE · Dogecoin'};
-const conv=()=>{const v=+document.getElementById('usdIn').value||0;document.getElementById('fxOut').textContent=`₹ ${(v*usdInr).toLocaleString('en-IN',{maximumFractionDigits:2})}`};
+const fc=document.getElementById('fromC'),tc=document.getElementById('toC');
+const opts=units.map(u=>`<option value="${u}">${u}</option>`).join('');
+fc.innerHTML=tc.innerHTML=opts;fc.value='USD';tc.value='INR';
+const swapC=()=>{const t=fc.value;fc.value=tc.value;tc.value=t;conv()};
+const conv=()=>{
+  const v=+document.getElementById('amtIn').value||0;
+  const f=fc.value,t=tc.value;
+  if(!rates[f]||!rates[t])return;
+  const res=v*(rates[t]/rates[f]);
+  document.getElementById('fxOut').textContent=`${res.toLocaleString('en-IN',{maximumFractionDigits:2})} ${t}`;
+  document.getElementById('fxRow').textContent=`1 ${f} = ${(rates[t]/rates[f]).toFixed(4)} ${t}`;
+};
 async function loadAll(){
   const st=document.getElementById('status');st.textContent='Fetching live prices...';
   try{
     const fx=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());
-    if(fx&&fx.rates&&fx.rates.INR){
-      usdInr=fx.rates.INR;conv();
-      document.getElementById('fxRow').textContent=`1 USD = ₹${usdInr.toFixed(2)} · 1 EUR = ₹${(usdInr/fx.rates.EUR).toFixed(2)} · 1 GBP = ₹${(usdInr/fx.rates.GBP).toFixed(2)}`;
-    }
+    if(fx&&fx.rates){rates=fx.rates;conv()}
   }catch{}
   try{
+    const usdInr=rates.INR||84.5;
     const syms=encodeURIComponent('["BTCUSDT","ETHUSDT","SOLUSDT","DOGEUSDT"]');
     const arr=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols='+syms).then(r=>r.json());
     document.getElementById('crypto').innerHTML=arr.map(d=>{
@@ -56,9 +75,7 @@ async function loadAll(){
       return `<div class="mcard"><div><div class="mname">${names[d.symbol]||d.symbol}</div><div style="color:#94a3b8;font-size:12px">$${usd.toLocaleString('en-US',{maximumFractionDigits:usd<1?4:2})}</div></div><div><div class="mprice">₹${inr.toLocaleString('en-IN',{maximumFractionDigits:inr<100?2:0})}</div><div class="${chg>=0?'up':'dn'}" style="text-align:right">${chg>=0?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%</div></div></div>`;
     }).join('');
     st.textContent='Live · Updated '+new Date().toLocaleTimeString();
-  }catch(e){
-    st.textContent='Crypto API blocked — USD→INR converter ready!';
-  }
+  }catch{st.textContent='Crypto API blocked — converter ready!'}
 }
 loadAll();
 </script>
