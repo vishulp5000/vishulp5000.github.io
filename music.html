@@ -51,7 +51,6 @@ audio{width:100%;margin-top:10px;border-radius:10px}
       <button class="cbtn" onclick="playTag('electronic')">🔥 Gym EDM</button>
       <button class="cbtn" onclick="playTag('hindi')">🇮🇳 Hindi FM</button>
       <button class="cbtn" onclick="playTag('lofi')">🎧 Lo-Fi</button>
-      <a class="cbtn" style="text-decoration:none" target="_blank" href="https://radiobeam.in/station/radio-aashiqanaa/">💖 Radio Aashiqana ↗</a>
     </div>
   </div>
   <div style="display:flex;gap:8px;margin:10px 0"><input id="fmQ" placeholder="Search FM (Mirchi, Badal, Red FM...)" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(0,229,255,.35);background:#020617;color:#fff;font-size:14px"><button class="cbtn p" onclick="searchFM(document.getElementById('fmQ').value)">Find</button></div>
@@ -112,6 +111,6 @@ function render(){
   document.getElementById('plist').innerHTML=list.map((t,i)=>`<div class="trk ${i===idx?'now':''}" onclick="playAt(${i})"><span>${i===idx?'🔊 ':'🎵 '}${t.name}</span><span>${i+1}</span></div>`).join('');
 }
 </script>
-<script src="effects.js?v=4"></script>
+<script src="effects.js?v=5"></script>
 </body>
 </html>

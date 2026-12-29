@@ -72,3 +72,16 @@ document.body.append(vb);
     }
   });
 })();
+
+(()=>{
+  const st=document.createElement('style');st.id='meq-css';
+  st.textContent='.meq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-right:5px;vertical-align:middle}.meq i{display:block;width:2.5px;background:currentColor;border-radius:2px;animation:meqB .65s ease-in-out infinite alternate}.meq i:nth-child(2){animation-delay:.2s}.meq i:nth-child(3){animation-delay:.4s}@keyframes meqB{from{height:3px}to{height:12px}}';
+  document.head.appendChild(st);
+  const ic={'index.html':'🏠','news.html':'📰','gym.html':'🏋️','protein.html':'🥤','calc.html':'🧮','builder.html':'🛠️','game.html':'🎮','timer.html':'⏱️','habits.html':'✅','markets.html':'📈','quiz.html':'🧠','about.html':'👤'};
+  document.querySelectorAll('nav a, .nav-links a').forEach(a=>{
+    const h=(a.getAttribute('href')||'').toLowerCase(),t=a.textContent.trim();
+    if(a.classList.contains('nav-brand'))return;
+    if(h==='music.html')a.innerHTML='<span class="meq"><i></i><i></i><i></i></span>'+t;
+    else if(ic[h])a.textContent=ic[h]+' '+t;
+  });
+})();
