@@ -37,11 +37,11 @@
 const feeds={
   top:'https://feeds.bbci.co.uk/hindi/rss.xml',
   india:'https://www.bhaskar.com/rss-v1--category-1061.xml',
-  tech:'https://feeds.bbci.co.uk/news/technology/rss.xml',
-  sports:'https://feeds.bbci.co.uk/sport/rss.xml',
-  biz:'https://feeds.bbci.co.uk/news/business/rss.xml'
+  tech:'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=hi&gl=IN&ceid=IN:hi',
+  sports:'https://news.google.com/rss/headlines/section/topic/SPORTS?hl=hi&gl=IN&ceid=IN:hi',
+  biz:'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=hi&gl=IN&ceid=IN:hi'
 };
-const labels={top:'BBC Hindi',india:'Dainik Bhaskar Hindi',tech:'BBC Tech',sports:'BBC Sport',biz:'BBC Business'};
+const labels={top:'BBC Hindi',india:'Dainik Bhaskar Hindi',tech:'टेक (हिंदी)',sports:'खेल (हिंदी)',biz:'बिज़नेस (हिंदी)'};
 const cache={};
 function parseXml(xml){
   const doc=new DOMParser().parseFromString(xml,'text/xml');
