@@ -43,6 +43,7 @@ audio{width:100%;margin-top:10px;border-radius:10px}
       <button class="cbtn" onclick="playTag('lofi')">🎧 Lo-Fi</button>
     </div>
   </div>
+  <div style="display:flex;gap:8px;margin:10px 0"><input id="fmQ" placeholder="Search FM (Mirchi, Badal, Red FM...)" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(0,229,255,.35);background:#020617;color:#fff;font-size:14px"><button class="cbtn p" onclick="searchFM(document.getElementById('fmQ').value)">Find</button></div>
   <div id="plist"></div>
 </main>
 <script>
@@ -56,12 +57,31 @@ function playAt(i){
   idx=(i+list.length)%list.length;
   au.src=list[idx].url;now.textContent='🎵 '+list[idx].name;au.play().catch(()=>{});render();
 }
-async function playTag(tag){
-  now.textContent='🔎 Finding live '+tag.toUpperCase()+' station...';
+const RB='https://de1.api.radio-browser.info/json/stations';
+const cleanSt=arr=>{const seen=new Set();return arr.filter(x=>{const u=x.url_resolved||'';if(!u.startsWith('https://')||!/mp3|mpeg|aac/i.test(x.codec||'mp3')||seen.has(x.name))return false;seen.add(x.name);return true}).map(x=>({name:'📻 '+x.name.trim(),url:x.url_resolved}))};
+async function searchFM(q){
+  q=(q||'').trim();if(!q)return;
+  now.textContent='🔎 Searching "'+q+'"...';
   try{
-    const r=await fetch(`https://de1.api.radio-browser.info/json/stations/bytag/${tag}?limit=12&order=clickcount&reverse=true&hidebroken=true`).then(x=>x.json());
-    const ok=r.filter(s=>s.url_resolved&&s.url_resolved.startsWith('https://')&&/mp3|mpeg|aac/i.test(s.codec||'mp3'));
-    list=ok.map(s=>({name:'📻 '+s.name.trim(),url:s.url_resolved}));
+    const r=await fetch(`${RB}/search?name=${encodeURIComponent(q)}&limit=15&hidebroken=true&order=clickcount&reverse=true`).then(x=>x.json());
+    list=cleanSt(r);
+    if(!list.length)throw 0;
+    playAt(0);
+  }catch{now.textContent='No working HTTPS stream found for "'+q+'"'}
+}
+async function playTag(tag){
+  now.textContent='🔎 Finding live '+tag.toUpperCase()+' stations...';
+  try{
+    const reqs=[fetch(`${RB}/bytag/${tag}?limit=15&order=clickcount&reverse=true&hidebroken=true`).then(x=>x.json())];
+    if(tag==='hindi'){
+      for(const nm of ['mirchi','badal','ashiqana','aashiqana','baigan'])
+        reqs.push(fetch(`${RB}/search?name=${nm}&limit=5&hidebroken=true`).then(x=>x.json()).catch(()=>[]));
+    }
+    const all=(await Promise.all(reqs)).flat();
+    // Put favs first, then popular Hindi
+    const favs=all.filter(x=>/mirchi|badal|ashiq|baigan/i.test(x.name||''));
+    const rest=all.filter(x=>!/mirchi|badal|ashiq|baigan/i.test(x.name||''));
+    list=cleanSt(favs.concat(rest));
     if(!list.length)throw 0;
     playAt(0);
   }catch{now.textContent='Station busy — dubara tap karo ya apni MP3 add karo!'}
