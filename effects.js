@@ -1,86 +1,61 @@
-// 1. Subtle Neon Particle Background
-const cv = document.createElement('canvas');
-cv.id = 'bgParticles';
-Object.assign(cv.style, {
-  position: 'fixed', inset: '0', width: '100%', height: '100%',
-  pointerEvents: 'none', zIndex: '-1', opacity: '0.55'
-});
-document.body.prepend(cv);
-const cx = cv.getContext('2d');
-let W, H, pts = [];
-function rs() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
-rs(); addEventListener('resize', rs);
-for (let i = 0; i < 36; i++) {
-  pts.push({ x: Math.random()*W, y: Math.random()*H, vx: (Math.random()-.5)*.45, vy: (Math.random()-.5)*.45, r: 1+Math.random()*2 });
-}
-(function loop() {
-  cx.clearRect(0, 0, W, H);
-  const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00f0ff';
-  cx.fillStyle = acc; cx.strokeStyle = acc;
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i]; p.x += p.vx; p.y += p.vy;
-    if (p.x < 0 || p.x > W) p.vx *= -1;
-    if (p.y < 0 || p.y > H) p.vy *= -1;
-    cx.globalAlpha = 0.7; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
-    for (let j = i + 1; j < pts.length; j++) {
-      const q = pts[j], d = Math.hypot(p.x - q.x, p.y - q.y);
-      if (d < 110) { cx.globalAlpha = (1 - d/110) * 0.25; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); }
-    }
-  }
-  requestAnimationFrame(loop);
-})();
+(()=>{
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const c=document.createElement('canvas');
+c.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none';
+document.body.prepend(c);const x=c.getContext('2d');
+let w,h,p=[];
+const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight};
+rs();addEventListener('resize',rs);
+for(let i=0;i<36;i++)p.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5});
+(function draw(){
+x.clearRect(0,0,w,h);
+for(let i=0;i<p.length;i++){
+const a=p[i];a.x+=a.vx;a.y+=a.vy;
+if(a.x<0||a.x>w)a.vx*=-1;if(a.y<0||a.y>h)a.vy*=-1;
+x.fillStyle='rgba(0,229,255,.55)';x.beginPath();x.arc(a.x,a.y,1.6,0,7);x.fill();
+for(let j=i+1;j<p.length;j++){const b=p[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+if(d<110){x.strokeStyle=`rgba(0,229,255,${.16*(1-d/110)})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+}requestAnimationFrame(draw)})();
 
-// 2. Floating JARVIS Voice Greeting Button
-const vb = document.createElement('button');
-vb.textContent = 'VOICE';
-Object.assign(vb.style, {
-  position: 'fixed', right: '16px', bottom: '18px', zIndex: '50',
-  padding: '10px 14px', borderRadius: '999px', border: '1px solid var(--accent)',
-  background: '#0b1424', color: 'var(--accent)', fontWeight: '800',
-  fontSize: '12px', letterSpacing: '1.5px', cursor: 'pointer',
-  boxShadow: '0 0 16px rgba(0,240,255,0.35)'
-});
-vb.onclick = () => {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const h = new Date().getHours();
-  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  const msg = new SpeechSynthesisUtterance(`${greet}, Vishu. All systems are online.`);
-  msg.rate = 0.96; msg.pitch = 0.9;
-  speechSynthesis.speak(msg);
-};
-document.body.appendChild(vb);
-
-// 3. Register Offline Service Worker
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
-
-// 4. Sci-Fi Click Sound (Web Audio API — zero MP3 files)
 let ac;
-document.addEventListener('click',e=>{
-  if(localStorage.getItem('vishu_sfx')==='off'||!e.target.closest('button,a,.card'))return;
-  try{
-    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-    const o=ac.createOscillator(),g=ac.createGain();
-    o.type='triangle';o.frequency.setValueAtTime(680,ac.currentTime);
-    o.frequency.exponentialRampToValueAtTime(260,ac.currentTime+0.06);
-    g.gain.setValueAtTime(0.05,ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.07);
-    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.07);
-  }catch{}
-});
-
-// 5. Floating SFX Mute/Unmute Toggle
-const sb = document.createElement('button');
-const updSfx = () => { sb.textContent = localStorage.getItem('vishu_sfx') === 'off' ? 'SFX: OFF' : 'SFX: ON'; };
-Object.assign(sb.style, {
-  position: 'fixed', left: '16px', bottom: '18px', zIndex: '50',
-  padding: '10px 14px', borderRadius: '999px', border: '1px solid #223554',
-  background: '#0b1424', color: '#cfe0f5', fontWeight: '700',
-  fontSize: '12px', letterSpacing: '1px', cursor: 'pointer'
-});
-sb.onclick = () => {
-  localStorage.setItem('vishu_sfx', localStorage.getItem('vishu_sfx') === 'off' ? 'on' : 'off');
-  updSfx();
+const beep=()=>{
+if(localStorage.getItem('vishu_sfx')==='0')return;
+try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+const o=ac.createOscillator(),g=ac.createGain();
+o.type='sine';o.frequency.setValueAtTime(660,ac.currentTime);
+o.frequency.exponentialRampToValueAtTime(220,ac.currentTime+.07);
+g.gain.setValueAtTime(.08,ac.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.07);
+o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.08)}catch{}
 };
-updSfx();
-document.body.appendChild(sb);
+document.addEventListener('click',e=>{if(e.target.closest('a,button'))beep()});
+
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.pitch=.95;speechSynthesis.speak(u)}catch{}};
+const btnStyle='position:fixed;bottom:16px;z-index:99;padding:8px 14px;border-radius:99px;font-weight:800;font-size:12px;letter-spacing:1px;border:1px solid #00e5ff;background:rgba(5,12,24,.88);color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,.35);cursor:pointer';
+
+const sb=document.createElement('button');
+sb.style.cssText=btnStyle+';left:16px';
+const updSfx=()=>sb.textContent=localStorage.getItem('vishu_sfx')==='0'?'SFX: OFF':'SFX: ON';
+updSfx();sb.onclick=()=>{localStorage.setItem('vishu_sfx',localStorage.getItem('vishu_sfx')==='0'?'1':'0');updSfx()};
+document.body.append(sb);
+
+const vb=document.createElement('button');
+vb.style.cssText=btnStyle+';right:16px';vb.textContent='VOICE';
+const routes={home:'index.html',news:'news.html',gym:'gym.html',protein:'protein.html',calc:'calc.html',builder:'builder.html',game:'game.html',about:'about.html',timer:'timer.html',focus:'timer.html',habit:'habits.html',market:'markets.html',crypto:'markets.html',quiz:'game.html'};
+const themes={gold:'gold',cyan:'cyan',crimson:'crimson',red:'crimson',ice:'ice',stealth:'ice'};
+vb.onclick=()=>{
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){say('Welcome back Vishu. All systems online.');return}
+const r=new SR();r.lang='en-IN';vb.textContent='LISTENING...';
+r.onresult=ev=>{
+const cmd=ev.results[0][0].transcript.toLowerCase();
+for(const k in themes)if(cmd.includes(k)){localStorage.setItem('vishu_theme',themes[k]);say(`Switching theme to ${k}`);location.reload();return}
+for(const k in routes)if(cmd.includes(k)){say(`Opening ${k}`);location.href=routes[k];return}
+say(`You said ${cmd}. Try open gym, news, timer, or gold theme.`);
+};
+r.onerror=()=>{say('Welcome back Vishu. Voice ready.');vb.textContent='VOICE'};
+r.onend=()=>{vb.textContent='VOICE'};
+r.start();
+};
+document.body.append(vb);
+})();
