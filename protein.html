@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protein Tracker — VISHU ARC</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00f0ff">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .prog-wrap { background:#0d1626; border-radius:999px; height:16px; overflow:hidden; border:1px solid #1e2f4a; margin:10px 0 6px; }
+    .prog-bar { height:100%; width:0%; background:var(--accent); transition:width 0.3s; box-shadow:0 0 12px var(--accent); }
+    .quick-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
+    .qbtn { background:#0b1424; color:var(--text); border:1px solid #223554; border-radius:10px; padding:10px 8px; font-size:12px; text-align:left; cursor:pointer; }
+    .qbtn b { display:block; color:var(--accent); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a class="nav-brand" href="index.html">VISHU ARC</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="gym.html">Gym</a>
+        <a class="active" href="protein.html">Protein</a>
+        <a href="builder.html">Lab</a>
+        <a href="game.html">Game</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="badge">NUTRITION HUD</div>
+      <h1>PROTEIN</h1>
+      <p class="subtitle">Daily protein &amp; calorie tracker — saved on your device.</p>
+    </header>
+
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Daily Target</h3>
+        <input id="goalInput" type="number" min="40" max="400" value="140" onchange="setGoal()" style="width:76px;padding:4px 8px;border-radius:8px;border:1px solid #223554;background:#070d18;color:var(--accent);font-weight:700;text-align:center;">
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" id="pBar"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);">
+        <span><b id="pTotal" style="color:var(--accent);">0g</b> / <span id="pGoal">140g</span> protein</span>
+        <span id="cTotal">0 kcal</span>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <button class="qbtn" onclick="addFood('4 Whole Eggs', 24, 280)"><b>+ 4 Whole Eggs</b>24g protein • 280 kcal</button>
+      <button class="qbtn" onclick="addFood('Paneer (100g)', 18, 265)"><b>+ Paneer (100g)</b>18g protein • 265 kcal</button>
+      <button class="qbtn" onclick="addFood('Soya Chunks (50g)', 26, 175)"><b>+ Soya Chunks (50g)</b>26g protein • 175 kcal</button>
+      <button class="qbtn" onclick="addFood('Oats + Cocoa Bowl', 12, 260)"><b>+ Oats + Cocoa</b>12g protein • 260 kcal</button>
+    </div>
+
+    <form class="req-form" onsubmit="addCustom(event)">
+      <input id="fName" placeholder="Custom food name" required>
+      <div class="row-3">
+        <input id="fProt" type="number" placeholder="Protein (g)" min="0" required>
+        <input id="fCal" type="number" placeholder="Calories" min="0" required>
+        <button type="submit" class="btn btn-primary" style="justify-content:center;padding:8px;">Add</button>
+      </div>
+    </form>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;">
+      <h2 style="margin:0;">Today's Meals</h2>
+      <button class="del-btn" onclick="resetMeals()">Reset</button>
+    </div>
+    <div class="saved-list" id="mealList"></div>
+
+    <footer>Built by <span>Vishu</span> • Powered by GitHub Pages</footer>
+  </div>
+
+  <script>
+    const st = localStorage.getItem('vishu_theme');
+    if (st) { try { const t = JSON.parse(st); document.documentElement.style.setProperty('--accent', t.primary); document.documentElement.style.setProperty('--accent2', t.secondary); } catch {} }
+
+    function getMeals() { return JSON.parse(localStorage.getItem('vishu_meals') || '[]'); }
+    function getGoal() { return parseInt(localStorage.getItem('vishu_pgoal') || '140', 10); }
+    function setGoal() { localStorage.setItem('vishu_pgoal', document.getElementById('goalInput').value || 140); render(); }
+    function addFood(name, p, c) { const m = getMeals(); m.push({ name, p, c }); localStorage.setItem('vishu_meals', JSON.stringify(m)); render(); }
+    function addCustom(e) { e.preventDefault(); addFood(fName.value.trim(), +fProt.value, +fCal.value); e.target.reset(); }
+    function delMeal(i) { const m = getMeals(); m.splice(i, 1); localStorage.setItem('vishu_meals', JSON.stringify(m)); render(); }
+    function resetMeals() { if (confirm('Clear today meals?')) { localStorage.setItem('vishu_meals', '[]'); render(); } }
+
+    function render() {
+      const m = getMeals(), goal = getGoal();
+      goalInput.value = goal; pGoal.textContent = goal + 'g';
+      const tp = m.reduce((s, x) => s + x.p, 0), tc = m.reduce((s, x) => s + x.c, 0);
+      pTotal.textContent = tp + 'g'; cTotal.textContent = tc + ' kcal';
+      pBar.style.width = Math.min((tp / goal) * 100, 100) + '%';
+      mealList.innerHTML = m.length ? m.map((x, i) => `
+        <div class="saved-item"><div><strong>${x.name}</strong><small>${x.p}g protein • ${x.c} kcal</small></div>
+        <button class="del-btn" onclick="delMeal(${i})">Delete</button></div>`).join('')
+        : '<div class="saved-item"><div>No meals logged yet.<small>Tap a quick button above!</small></div></div>';
+    }
+    render();
+  </script>
+</body>
+</html>
