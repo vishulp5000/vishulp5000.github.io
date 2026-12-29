@@ -36,24 +36,27 @@
 <script>
 const feeds={
   top:'https://feeds.bbci.co.uk/hindi/rss.xml',
-  india:'https://feeds.bbci.co.uk/news/world/asia/india/rss.xml',
+  india:'https://www.bhaskar.com/rss-v1--category-1061.xml',
   tech:'https://feeds.bbci.co.uk/news/technology/rss.xml',
   sports:'https://feeds.bbci.co.uk/sport/rss.xml',
   biz:'https://feeds.bbci.co.uk/news/business/rss.xml'
 };
-const labels={top:'BBC Hindi',india:'BBC India',tech:'BBC Tech',sports:'BBC Sport',biz:'BBC Business'};
+const labels={top:'BBC Hindi',india:'Dainik Bhaskar Hindi',tech:'BBC Tech',sports:'BBC Sport',biz:'BBC Business'};
 const cache={};
-function getImg(it){
-  if(it.thumbnail&&it.thumbnail.startsWith('http'))return it.thumbnail;
-  if(it.enclosure&&it.enclosure.link&&it.enclosure.link.startsWith('http'))return it.enclosure.link;
-  const m=(it.description||it.content||'').match(/<img[^>]+src=["']([^"']+)["']/i);
-  return m?m[1]:'';
+function parseXml(xml){
+  const doc=new DOMParser().parseFromString(xml,'text/xml');
+  return [...doc.querySelectorAll('item')].slice(0,15).map(it=>{
+    const txt=t=>(it.querySelector(t)?.textContent||'').trim();
+    const desc=txt('description')+' '+txt('encoded');
+    let img=it.querySelector('thumbnail,content')?.getAttribute('url')||it.querySelector('enclosure')?.getAttribute('url')||'';
+    if(!img){const m=desc.match(/<img[^>]+src=["']([^"']+)["']/i);if(m)img=m[1]}
+    return {title:txt('title'),link:txt('link'),pubDate:txt('pubDate'),img};
+  }).filter(x=>x.title&&x.link);
 }
 function render(items){
-  document.getElementById('nlist').innerHTML=items.slice(0,15).map(it=>{
-    const img=getImg(it);
-    const dt=it.pubDate?new Date(it.pubDate.replace(' ','T')).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-    return `<a class="ncard" target="_blank" href="${it.link}">${img?`<img src="${img}" loading="lazy" onerror="this.style.display='none'">`:''}<div class="nbody"><div class="ntitle">${it.title}</div><div class="nmeta">${dt} · पूरा पढ़ें ↗</div></div></a>`;
+  document.getElementById('nlist').innerHTML=items.map(it=>{
+    const dt=it.pubDate?new Date(it.pubDate).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    return `<a class="ncard" target="_blank" href="${it.link}">${it.img?`<img src="${it.img}" loading="lazy" onerror="this.style.display='none'">`:''}<div class="nbody"><div class="ntitle">${it.title}</div><div class="nmeta">${dt} · पूरा पढ़ें ↗</div></div></a>`;
   }).join('');
 }
 async function loadTab(k,btn){
@@ -62,14 +65,14 @@ async function loadTab(k,btn){
   if(cache[k]){st.textContent=labels[k]+' · Live';render(cache[k]);return}
   st.textContent=labels[k]+' लोड हो रहा है...';box.innerHTML='';
   try{
-    const url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feeds[k]);
-    const j=await fetch(url).then(r=>r.json());
-    if(!j.items||!j.items.length)throw new Error(j.message||'Empty feed');
-    cache[k]=j.items;
+    const xml=await fetch('https://proxy.cors.dev/'+feeds[k]).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()});
+    const items=parseXml(xml);
+    if(!items.length)throw new Error('Empty feed');
+    cache[k]=items;
     st.textContent=labels[k]+' · Updated '+new Date().toLocaleTimeString('hi-IN');
-    render(j.items);
+    render(items);
   }catch(e){
-    st.textContent=labels[k]+': '+(e.message||'Error');
+    st.textContent=labels[k]+': '+e.message;
   }
 }
 loadTab('top');
