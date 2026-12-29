@@ -380,6 +380,19 @@
       margin-top: 2px;
       letter-spacing: 2px;
     }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #1e2f4a;
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -390,6 +403,7 @@
         <a href="#preview">Preview</a>
         <a href="#collection">Collection</a>
         <a href="#connect">Connect</a>
+        <a href="about.html">About</a>
       </div>
     </nav>
 
@@ -426,6 +440,7 @@
     </div>
 
     <h2 id="collection">My Collection (Tap any card)</h2>
+    <input class="search-box" id="searchInput" type="search" placeholder="Search watch faces (e.g. aurora, lcd, battery)..." oninput="searchCards()">
     <div class="filters">
       <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
       <button class="filter-btn" onclick="filterCards('flagship', this)">Flagship</button>
@@ -599,6 +614,13 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+
+    function searchCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = c.textContent.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    }
   </script>
 </body>
 </html>
